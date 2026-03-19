@@ -1,0 +1,619 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Hands-free voice runtime for AI agents">
+      
+      
+      
+        <link rel="canonical" href="https://docs.tryailab.com/plans/2026-03-09-vad-gate-barge-in/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>VAD Gate for Barge-in & Remove TTS Echo Filter - TryVoice</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#vad-gate-for-barge-in-remove-tts-echo-filter" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="TryVoice" class="md-header__button md-logo" aria-label="TryVoice" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TryVoice
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              VAD Gate for Barge-in &amp; Remove TTS Echo Filter
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="TryVoice" class="md-nav__button md-logo" aria-label="TryVoice" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    TryVoice
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#task-1-capture-vad-speech-probability-in-oww-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1: Capture VAD speech probability in OWW pipeline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-2-gate-oww-keyword-detection-with-vad-during-tts-playback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2: Gate OWW keyword detection with VAD during TTS playback
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-3-remove-700ms-tts-cooldown-from-picovoice-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3: Remove 700ms TTS cooldown from Picovoice path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-4-remove-backend-text-level-echo-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 4: Remove backend text-level echo filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-5-add-debug-logging-for-vad-gate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5: Add debug logging for VAD gate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-6-end-to-end-manual-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6: End-to-end manual verification
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="vad-gate-for-barge-in-remove-tts-echo-filter">VAD Gate for Barge-in &amp; Remove TTS Echo Filter<a class="headerlink" href="#vad-gate-for-barge-in-remove-tts-echo-filter" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>For Claude:</strong> REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.</p>
+</blockquote>
+<p><strong>Goal:</strong> Improve wake word interruption reliability during TTS speaker playback by using the existing frontend Silero VAD output as a speech gate, and remove unnecessary echo suppression mechanisms.</p>
+<p><strong>Architecture:</strong> The OWW engine already runs Silero VAD on every audio chunk but discards the speech probability. We'll capture that probability and use it to gate keyword detection during TTS playback — only run keyword models when VAD detects human speech. Additionally, remove the 700ms post-TTS cooldown and the backend text-level echo filter (<code>_is_probable_tts_echo</code>), both of which hinder barge-in and are unnecessary with VAD gating.</p>
+<p><strong>Tech Stack:</strong> TypeScript (frontend), Python (backend), ONNX Runtime (Silero VAD)</p>
+<hr />
+<h3 id="task-1-capture-vad-speech-probability-in-oww-pipeline">Task 1: Capture VAD speech probability in OWW pipeline<a class="headerlink" href="#task-1-capture-vad-speech-probability-in-oww-pipeline" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/wakeword/wakeword-manager.ts:835-844</code></p>
+<p><strong>Step 1: Add VAD probability state variable</strong></p>
+<p>At line ~598 (near <code>owwVadState</code>), add:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kd">let</span><span class="w"> </span><span class="nx">owwVadSpeechProb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+</code></pre></div>
+<p><strong>Step 2: Capture VAD output probability in <code>_owwProcessChunk</code></strong></p>
+<p>Replace lines 835-844:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="w">  </span><span class="c1">// VAD</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">vadInput</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">ort</span><span class="p">.</span><span class="nx">Tensor</span><span class="p">(</span><span class="s1">&#39;float32&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">chunk</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">chunk</span><span class="p">.</span><span class="nx">length</span><span class="p">]);</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">vadFeeds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">input</span><span class="o">:</span><span class="w"> </span><span class="kt">vadInput</span><span class="p">,</span><span class="w"> </span><span class="nx">h</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">owwVadState</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">h</span><span class="o">:</span><span class="w"> </span><span class="kt">unknown</span><span class="w"> </span><span class="p">}).</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="nx">c</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">owwVadState</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">c</span><span class="o">:</span><span class="w"> </span><span class="kt">unknown</span><span class="w"> </span><span class="p">}).</span><span class="nx">c</span><span class="p">,</span><span class="w"> </span><span class="nx">sr</span><span class="o">:</span><span class="w"> </span><span class="kt">owwVadSr</span><span class="w"> </span><span class="p">};</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">vadOut</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="p">(</span><span class="nx">owwVadSession</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">run</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">feeds</span><span class="o">:</span><span class="w"> </span><span class="kt">unknown</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nb">Promise</span><span class="o">&lt;</span><span class="nx">Record</span><span class="o">&lt;</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="kt">Float32Array</span><span class="p">;</span><span class="w"> </span><span class="nx">dims</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">[]</span><span class="w"> </span><span class="p">}</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">}).</span><span class="nx">run</span><span class="p">(</span><span class="nx">vadFeeds</span><span class="p">);</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nx">owwVadState</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">      </span><span class="nx">h</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nx">ort</span><span class="p">.</span><span class="nx">Tensor</span><span class="p">(</span><span class="s1">&#39;float32&#39;</span><span class="p">,</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Float32Array</span><span class="p">(</span><span class="nx">vadOut</span><span class="p">.</span><span class="nx">hn</span><span class="p">.</span><span class="nx">data</span><span class="p">),</span><span class="w"> </span><span class="nx">vadOut</span><span class="p">.</span><span class="nx">hn</span><span class="p">.</span><span class="nx">dims</span><span class="p">),</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">      </span><span class="nx">c</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nx">ort</span><span class="p">.</span><span class="nx">Tensor</span><span class="p">(</span><span class="s1">&#39;float32&#39;</span><span class="p">,</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Float32Array</span><span class="p">(</span><span class="nx">vadOut</span><span class="p">.</span><span class="nx">cn</span><span class="p">.</span><span class="nx">data</span><span class="p">),</span><span class="w"> </span><span class="nx">vadOut</span><span class="p">.</span><span class="nx">cn</span><span class="p">.</span><span class="nx">dims</span><span class="p">),</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="p">};</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">log</span><span class="p">.</span><span class="nx">warn</span><span class="p">(</span><span class="s1">&#39;OWW VAD error&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="ne">Error</span><span class="p">).</span><span class="nx">message</span><span class="w"> </span><span class="p">});</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>With:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="w">  </span><span class="c1">// VAD — capture speech probability for barge-in gating</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">vadInput</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">ort</span><span class="p">.</span><span class="nx">Tensor</span><span class="p">(</span><span class="s1">&#39;float32&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">chunk</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">chunk</span><span class="p">.</span><span class="nx">length</span><span class="p">]);</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">vadFeeds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">input</span><span class="o">:</span><span class="w"> </span><span class="kt">vadInput</span><span class="p">,</span><span class="w"> </span><span class="nx">h</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">owwVadState</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">h</span><span class="o">:</span><span class="w"> </span><span class="kt">unknown</span><span class="w"> </span><span class="p">}).</span><span class="nx">h</span><span class="p">,</span><span class="w"> </span><span class="nx">c</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">owwVadState</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">c</span><span class="o">:</span><span class="w"> </span><span class="kt">unknown</span><span class="w"> </span><span class="p">}).</span><span class="nx">c</span><span class="p">,</span><span class="w"> </span><span class="nx">sr</span><span class="o">:</span><span class="w"> </span><span class="kt">owwVadSr</span><span class="w"> </span><span class="p">};</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">vadOut</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="p">(</span><span class="nx">owwVadSession</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">run</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">feeds</span><span class="o">:</span><span class="w"> </span><span class="kt">unknown</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nb">Promise</span><span class="o">&lt;</span><span class="nx">Record</span><span class="o">&lt;</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="kt">Float32Array</span><span class="p">;</span><span class="w"> </span><span class="nx">dims</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">[]</span><span class="w"> </span><span class="p">}</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">}).</span><span class="nx">run</span><span class="p">(</span><span class="nx">vadFeeds</span><span class="p">);</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="c1">// Silero VAD output tensor contains speech probability [0..1]</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">outKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">keys</span><span class="p">(</span><span class="nx">vadOut</span><span class="p">).</span><span class="nx">find</span><span class="p">(</span><span class="nx">k</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;hn&#39;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">k</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;cn&#39;</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;output&#39;</span><span class="p">;</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="nx">owwVadSpeechProb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">outKey</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">vadOut</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">vadOut</span><span class="p">[</span><span class="nx">outKey</span><span class="p">].</span><span class="nx">data</span><span class="p">[</span><span class="mf">0</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="nx">owwVadState</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">      </span><span class="nx">h</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nx">ort</span><span class="p">.</span><span class="nx">Tensor</span><span class="p">(</span><span class="s1">&#39;float32&#39;</span><span class="p">,</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Float32Array</span><span class="p">(</span><span class="nx">vadOut</span><span class="p">.</span><span class="nx">hn</span><span class="p">.</span><span class="nx">data</span><span class="p">),</span><span class="w"> </span><span class="nx">vadOut</span><span class="p">.</span><span class="nx">hn</span><span class="p">.</span><span class="nx">dims</span><span class="p">),</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="nx">c</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nx">ort</span><span class="p">.</span><span class="nx">Tensor</span><span class="p">(</span><span class="s1">&#39;float32&#39;</span><span class="p">,</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Float32Array</span><span class="p">(</span><span class="nx">vadOut</span><span class="p">.</span><span class="nx">cn</span><span class="p">.</span><span class="nx">data</span><span class="p">),</span><span class="w"> </span><span class="nx">vadOut</span><span class="p">.</span><span class="nx">cn</span><span class="p">.</span><span class="nx">dims</span><span class="p">),</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="p">};</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">log</span><span class="p">.</span><span class="nx">warn</span><span class="p">(</span><span class="s1">&#39;OWW VAD error&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="ne">Error</span><span class="p">).</span><span class="nx">message</span><span class="w"> </span><span class="p">});</span><span class="w"> </span><span class="nx">owwVadSpeechProb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><strong>Step 3: Reset VAD probability on cleanup</strong></p>
+<p>In the OWW cleanup section (near line 1028 where <code>owwVadState = null</code>), add:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="w">  </span><span class="nx">owwVadSpeechProb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
+</code></pre></div>
+<p><strong>Step 4: Verify build</strong></p>
+<p>Run: <code>cd apps/client-web &amp;&amp; npm run build</code>
+Expected: Build succeeds with no errors</p>
+<p><strong>Step 5: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/client-web/frontend/src/wakeword/wakeword-manager.ts
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;feat(wakeword): capture Silero VAD speech probability from existing pipeline&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-2-gate-oww-keyword-detection-with-vad-during-tts-playback">Task 2: Gate OWW keyword detection with VAD during TTS playback<a class="headerlink" href="#task-2-gate-oww-keyword-detection-with-vad-during-tts-playback" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/wakeword/wakeword-manager.ts:931-947</code></p>
+<p><strong>Step 1: Add VAD gate threshold constant</strong></p>
+<p>Near the existing constants (line ~62), add:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">OWW_VAD_GATE_THRESHOLD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.45</span><span class="p">;</span><span class="w"> </span><span class="c1">// Only check keywords during playback if VAD speech prob exceeds this</span>
+</code></pre></div>
+<p><strong>Step 2: Add VAD gate before keyword detection during playback</strong></p>
+<p>In <code>_owwProcessChunk</code>, at line ~931 (where <code>emaScore &gt; OWW_THRESHOLD</code> is checked), add a VAD gate when audio is playing. Replace lines 931-947:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="w">          </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">emaScore</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">OWW_THRESHOLD</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">            </span><span class="kd">const</span><span class="w"> </span><span class="nx">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">            </span><span class="c1">// Per-keyword cooldown (2s, matches reference implementation)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="nx">owwLastDetection</span><span class="p">[</span><span class="nx">kw</span><span class="p">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">OWW_DETECTION_COOLDOWN_MS</span><span class="p">)</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">            </span><span class="kd">const</span><span class="w"> </span><span class="nx">detectedBotId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">owwKeywordToBotId</span><span class="p">[</span><span class="nx">kw</span><span class="p">];</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">owwStartedAt</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">OWW_INIT_COOLDOWN_MS</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">lastPlaybackEndMs</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">WW_AFTER_TTS_COOLDOWN_MS</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">micState</span><span class="p">.</span><span class="nx">isActive</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">getInputMode</span><span class="p">()</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;wakeword&#39;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">            </span><span class="nx">owwLastDetection</span><span class="p">[</span><span class="nx">kw</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">now</span><span class="p">;</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">              </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">wwAllowBargeIn</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">notifyWakeBlockedByReading</span><span class="p">();</span><span class="w"> </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">              </span><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">());</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">              </span><span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">micState</span><span class="p">.</span><span class="nx">isActive</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">getInputMode</span><span class="p">()</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;wakeword&#39;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">wwPaused</span><span class="p">)</span><span class="w"> </span><span class="nx">handleWakeWithVoiceprintGate</span><span class="p">(</span><span class="nx">detectedBotId</span><span class="p">);</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="mf">80</span><span class="p">);</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">              </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">            </span><span class="p">}</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">            </span><span class="nx">handleWakeWithVoiceprintGate</span><span class="p">(</span><span class="nx">detectedBotId</span><span class="p">);</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="w">            </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="w">          </span><span class="p">}</span>
+</code></pre></div>
+<p>With:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="w">          </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">emaScore</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">OWW_THRESHOLD</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">            </span><span class="kd">const</span><span class="w"> </span><span class="nx">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">            </span><span class="c1">// Per-keyword cooldown (2s, matches reference implementation)</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="nx">owwLastDetection</span><span class="p">[</span><span class="nx">kw</span><span class="p">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">OWW_DETECTION_COOLDOWN_MS</span><span class="p">)</span><span class="w"> </span><span class="k">continue</span><span class="p">;</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">            </span><span class="kd">const</span><span class="w"> </span><span class="nx">detectedBotId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">owwKeywordToBotId</span><span class="p">[</span><span class="nx">kw</span><span class="p">];</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">owwStartedAt</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">OWW_INIT_COOLDOWN_MS</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">micState</span><span class="p">.</span><span class="nx">isActive</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">getInputMode</span><span class="p">()</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;wakeword&#39;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">            </span><span class="nx">owwLastDetection</span><span class="p">[</span><span class="nx">kw</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">now</span><span class="p">;</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">              </span><span class="c1">// VAD gate: during playback, require VAD to confirm human speech</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">              </span><span class="c1">// to avoid false triggers from TTS speaker output</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">              </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">owwVadSpeechProb</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">OWW_VAD_GATE_THRESHOLD</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">                </span><span class="nx">log</span><span class="p">.</span><span class="nx">debug</span><span class="p">(</span><span class="s1">&#39;OWW keyword suppressed by VAD gate during playback&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">kw</span><span class="p">,</span><span class="w"> </span><span class="nx">vadProb</span><span class="o">:</span><span class="w"> </span><span class="kt">owwVadSpeechProb</span><span class="p">,</span><span class="w"> </span><span class="nx">emaScore</span><span class="w"> </span><span class="p">});</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">                </span><span class="k">continue</span><span class="p">;</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">              </span><span class="p">}</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">              </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">wwAllowBargeIn</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">notifyWakeBlockedByReading</span><span class="p">();</span><span class="w"> </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">              </span><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">());</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">              </span><span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">micState</span><span class="p">.</span><span class="nx">isActive</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">getInputMode</span><span class="p">()</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;wakeword&#39;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">wwPaused</span><span class="p">)</span><span class="w"> </span><span class="nx">handleWakeWithVoiceprintGate</span><span class="p">(</span><span class="nx">detectedBotId</span><span class="p">);</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="mf">80</span><span class="p">);</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">              </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="w">            </span><span class="p">}</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="w">            </span><span class="nx">handleWakeWithVoiceprintGate</span><span class="p">(</span><span class="nx">detectedBotId</span><span class="p">);</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="w">            </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="w">          </span><span class="p">}</span>
+</code></pre></div>
+<p>Key changes:
+- Removed <code>WW_AFTER_TTS_COOLDOWN_MS</code> check (700ms cooldown removed)
+- Added VAD gate: when <code>audioPlayer.state !== 'idle'</code> (playing), only proceed if <code>owwVadSpeechProb &gt;= OWW_VAD_GATE_THRESHOLD</code></p>
+<p><strong>Step 3: Verify build</strong></p>
+<p>Run: <code>cd apps/client-web &amp;&amp; npm run build</code>
+Expected: Build succeeds</p>
+<p><strong>Step 4: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/client-web/frontend/src/wakeword/wakeword-manager.ts
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;feat(wakeword): add VAD speech gate for keyword detection during TTS playback&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-3-remove-700ms-tts-cooldown-from-picovoice-path">Task 3: Remove 700ms TTS cooldown from Picovoice path<a class="headerlink" href="#task-3-remove-700ms-tts-cooldown-from-picovoice-path" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/wakeword/wakeword-manager.ts:524</code></p>
+<p><strong>Step 1: Remove cooldown check in Picovoice callback</strong></p>
+<p>Remove line 524:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nx">lastPlaybackEndMs</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">WW_AFTER_TTS_COOLDOWN_MS</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+</code></pre></div>
+<p>Note: The Picovoice path doesn't have VAD built in, so we only remove the cooldown. The barge-in check at line 525-529 still applies.</p>
+<p><strong>Step 2: Clean up unused constant and variable (if no other references)</strong></p>
+<p>Remove <code>WW_AFTER_TTS_COOLDOWN_MS</code> constant (line 62) and <code>lastPlaybackEndMs</code> variable (line 79) and its update (line 194) — only if OWW path also no longer uses them (confirmed: OWW cooldown was removed in Task 2).</p>
+<p><strong>Step 3: Verify build</strong></p>
+<p>Run: <code>cd apps/client-web &amp;&amp; npm run build</code>
+Expected: Build succeeds</p>
+<p><strong>Step 4: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/client-web/frontend/src/wakeword/wakeword-manager.ts
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;refactor(wakeword): remove 700ms post-TTS cooldown, VAD gate replaces it&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-4-remove-backend-text-level-echo-filter">Task 4: Remove backend text-level echo filter<a class="headerlink" href="#task-4-remove-backend-text-level-echo-filter" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/host-runtime/backend/ws/handler.py:33-36, 364-378</code>
+- Modify: <code>apps/host-runtime/backend/ws/processing.py:135-157</code>
+- Modify: <code>tests/test_unit_pure.py:303-340</code></p>
+<p><strong>Step 1: Remove <code>_is_probable_tts_echo</code> import from handler.py</strong></p>
+<p>In <code>handler.py</code> line 33-36, change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">backend.ws.processing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="n">_trim_endword</span><span class="p">,</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    <span class="n">_is_probable_tts_echo</span><span class="p">,</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="p">)</span>
+</code></pre></div>
+<p>To:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">backend.ws.processing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    <span class="n">_trim_endword</span><span class="p">,</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="p">)</span>
+</code></pre></div>
+<p><strong>Step 2: Remove echo filter call from handler.py</strong></p>
+<p>Delete lines 364-378 (the entire <code># Prevent wakeword self-loop</code> block):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>                    <span class="c1"># Prevent wakeword self-loop: transcript mirrors recent assistant reply.</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>                    <span class="n">last_reply</span> <span class="o">=</span> <span class="n">recent_bot_replies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">target_bot_id</span><span class="p">)</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>                    <span class="k">if</span> <span class="n">end_word_raw</span> <span class="ow">and</span> <span class="n">last_reply</span><span class="p">:</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>                        <span class="n">age</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">get_running_loop</span><span class="p">()</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">last_reply</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ts&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>                        <span class="k">if</span> <span class="n">age</span> <span class="o">&lt;=</span> <span class="mi">18</span> <span class="ow">and</span> <span class="n">_is_probable_tts_echo</span><span class="p">(</span><span class="n">transcript_text</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">last_reply</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;text&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">))):</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>                            <span class="n">logger</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="n">component</span><span class="o">=</span><span class="s2">&quot;voice.stt&quot;</span><span class="p">,</span> <span class="n">bot_id</span><span class="o">=</span><span class="n">target_bot_id</span><span class="p">)</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>                                <span class="s2">&quot;Suppressed probable TTS echo (age=</span><span class="si">{:.1f}</span><span class="s2">s, stt=&#39;</span><span class="si">{}</span><span class="s2">&#39;)&quot;</span><span class="p">,</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>                                <span class="n">age</span><span class="p">,</span> <span class="n">transcript_text</span><span class="p">[:</span><span class="mi">80</span><span class="p">],</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>                            <span class="p">)</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>                            <span class="k">await</span> <span class="n">ws_send</span><span class="p">({</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>                                <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="n">MsgType</span><span class="o">.</span><span class="n">STATUS</span><span class="p">,</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>                                <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="s2">&quot;疑似回声触发，已忽略本次输入&quot;</span><span class="p">,</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>                                <span class="s2">&quot;botId&quot;</span><span class="p">:</span> <span class="n">target_bot_id</span><span class="p">,</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>                            <span class="p">})</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>                            <span class="k">continue</span>
+</code></pre></div>
+<p><strong>Step 3: Remove <code>_is_probable_tts_echo</code> and <code>_normalize_loop_text</code> from processing.py</strong></p>
+<p>Delete lines 135-157 (<code>_normalize_loop_text</code> and <code>_is_probable_tts_echo</code> functions). Only delete if <code>_normalize_loop_text</code> has no other callers (verify with grep first).</p>
+<p><strong>Step 4: Remove test class <code>TestIsProbableTTSEcho</code> from tests/test_unit_pure.py</strong></p>
+<p>Delete lines 302-340 (the test section for <code>_is_probable_tts_echo</code>).</p>
+<p><strong>Step 5: Remove <code>recent_bot_replies</code> dict if no longer used</strong></p>
+<p>Check if <code>recent_bot_replies</code> is used for anything else besides the echo filter. If still used by <code>turn_executor.py</code> for other purposes, keep it. Otherwise remove.</p>
+<p><strong>Step 6: Run tests</strong></p>
+<p>Run: <code>cd apps/host-runtime &amp;&amp; python -m pytest tests/test_unit_pure.py -v</code>
+Expected: All remaining tests pass, removed tests no longer present</p>
+<p><strong>Step 7: Verify build</strong></p>
+<p>Run: <code>cd apps/client-web &amp;&amp; npm run build</code>
+Expected: Build succeeds</p>
+<p><strong>Step 8: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/host-runtime/backend/ws/handler.py<span class="w"> </span>apps/host-runtime/backend/ws/processing.py<span class="w"> </span>tests/test_unit_pure.py
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;refactor(backend): remove text-level TTS echo filter, VAD gate handles echo suppression&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-5-add-debug-logging-for-vad-gate">Task 5: Add debug logging for VAD gate<a class="headerlink" href="#task-5-add-debug-logging-for-vad-gate" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/wakeword/wakeword-manager.ts</code></p>
+<p><strong>Step 1: Include VAD probability in periodic OWW debug log</strong></p>
+<p>At line ~952 (the existing debug log), add <code>vadProb</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="nx">_owwDebugCounter</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mf">25</span><span class="p">))</span><span class="w"> </span><span class="nx">log</span><span class="p">.</span><span class="nx">debug</span><span class="p">(</span><span class="s1">&#39;OWW scores&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">raw</span><span class="o">:</span><span class="w"> </span><span class="kt">_debugScores</span><span class="p">,</span><span class="w"> </span><span class="nx">ema</span><span class="o">:</span><span class="w"> </span><span class="kt">_debugEma</span><span class="p">,</span><span class="w"> </span><span class="nx">threshold</span><span class="o">:</span><span class="w"> </span><span class="kt">OWW_THRESHOLD</span><span class="p">,</span><span class="w"> </span><span class="nx">vadProb</span><span class="o">:</span><span class="w"> </span><span class="kt">owwVadSpeechProb</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+<p><strong>Step 2: Verify build</strong></p>
+<p>Run: <code>cd apps/client-web &amp;&amp; npm run build</code>
+Expected: Build succeeds</p>
+<p><strong>Step 3: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/client-web/frontend/src/wakeword/wakeword-manager.ts
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;feat(wakeword): add VAD probability to OWW debug logging&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-6-end-to-end-manual-verification">Task 6: End-to-end manual verification<a class="headerlink" href="#task-6-end-to-end-manual-verification" title="Permanent link">&para;</a></h3>
+<p><strong>Step 1: Start the app</strong></p>
+<p>Run: <code>cd apps/host-runtime &amp;&amp; python -m backend.main</code></p>
+<p><strong>Step 2: Test barge-in with speaker mode</strong></p>
+<ol>
+<li>Enable wakeword mode with barge-in enabled</li>
+<li>Ask a question that triggers a long TTS response</li>
+<li>While TTS is playing through speakers (no headphones), say the wake word</li>
+<li>Verify: wake word is detected and TTS is interrupted</li>
+</ol>
+<p><strong>Step 3: Check debug logs</strong></p>
+<p>Run: <code>jq 'select(.component == "wakeword" and .message | test("VAD gate|OWW scores"))' ~/.voice-shell/logs/client.log</code></p>
+<p>Verify: During TTS playback, <code>vadProb</code> values appear in logs. When wake word is spoken, <code>vadProb</code> should spike above 0.45.</p>
+<p><strong>Step 4: Test no false triggers</strong></p>
+<ol>
+<li>Play TTS through speakers without speaking</li>
+<li>Verify: No false wake word triggers (VAD gate blocks them)</li>
+</ol>
+<p><strong>Step 5: Commit (if threshold tuning needed)</strong></p>
+<p>If <code>OWW_VAD_GATE_THRESHOLD</code> needs adjustment based on testing, update the constant and commit:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/client-web/frontend/src/wakeword/wakeword-manager.ts
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;tune(wakeword): adjust VAD gate threshold based on testing&quot;</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

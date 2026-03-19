@@ -1,0 +1,1096 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Hands-free voice runtime for AI agents">
+      
+      
+      
+        <link rel="canonical" href="https://docs.tryailab.com/plans/2026-03-05-voice-animation-state-design/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Voice Animation State System Design - TryVoice</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#voice-animation-state-system-design" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="TryVoice" class="md-header__button md-logo" aria-label="TryVoice" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TryVoice
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Voice Animation State System Design
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="TryVoice" class="md-nav__button md-logo" aria-label="TryVoice" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    TryVoice
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision Record
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-unified-state-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Unified State Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-car-mode-webgl-liquid-orb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Car Mode: WebGL Liquid Orb
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Car Mode: WebGL Liquid Orb">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-orb-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Orb Implementation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-car-mode-info-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Car Mode Info Layer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-new-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 New Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-non-car-mode-enhanced-css-animations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Non-Car Mode: Enhanced CSS Animations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Non-Car Mode: Enhanced CSS Animations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-no-layout-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 No Layout Changes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-animation-upgrades-per-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Animation Upgrades Per State
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2 Animation Upgrades Per State">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#idle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Idle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#idle-wakeword" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Idle-Wakeword
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recording" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recording
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#processing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Processing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#speaking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Speaking
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#interrupted-transient" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interrupted (transient)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-js-changes-for-rms-driven-css" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 JS Changes for RMS-Driven CSS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-dark-theme-adjustments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Dark Theme Adjustments
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-state-transition-timing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. State Transition Timing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new-npm-dependency-car-mode-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New npm dependency (car mode only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-new-deps-for-non-car-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No new deps for non-car mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-file-change-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. File Change Summary
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. File Change Summary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modified-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modified Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-implementation-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Implementation Order
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="voice-animation-state-system-design">Voice Animation State System Design<a class="headerlink" href="#voice-animation-state-system-design" title="Permanent link">&para;</a></h1>
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<p>Redesign the voice state visual feedback across all TryVoice UI modes:
+- <strong>Car mode</strong>: Full-screen WebGL liquid Orb + minimal info overlay
+- <strong>Non-car wide/narrow</strong>: Enhanced CSS animations on existing mic button (no layout change)</p>
+<h2 id="decision-record">Decision Record<a class="headerlink" href="#decision-record" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Car mode visual</td>
+<td>Liquid Orb (WebGL/Three.js)</td>
+</tr>
+<tr>
+<td>Non-car integration</td>
+<td>Enhance existing mic button CSS animations</td>
+</tr>
+<tr>
+<td>Orb technology</td>
+<td>WebGL via Three.js</td>
+</tr>
+<tr>
+<td>Car mode elements</td>
+<td>Bot name + status text + swipe switch + settings icon</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-unified-state-model">1. Unified State Model<a class="headerlink" href="#1-unified-state-model" title="Permanent link">&para;</a></h2>
+<p>All modes share the same voice states. Two visual-only sub-states are added for richer feedback.</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Color</th>
+<th>CSS Var</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>idle</td>
+<td>Blue <code>#1f86ff</code></td>
+<td><code>--accent</code></td>
+</tr>
+<tr>
+<td>idle-wakeword</td>
+<td>Teal <code>#1fbfff</code></td>
+<td><code>--wakeword</code> (new)</td>
+</tr>
+<tr>
+<td>recording</td>
+<td>Red <code>#eb4d4b</code></td>
+<td><code>--recording</code></td>
+</tr>
+<tr>
+<td>processing</td>
+<td>Orange <code>#f5a623</code></td>
+<td><code>--processing</code></td>
+</tr>
+<tr>
+<td>speaking</td>
+<td>Green <code>#22b573</code></td>
+<td><code>--speaking</code></td>
+</tr>
+<tr>
+<td>interrupted</td>
+<td>Red→Blue transition</td>
+<td>n/a (transient)</td>
+</tr>
+</tbody>
+</table>
+<p><code>idle-wakeword</code> and <code>interrupted</code> are UI-layer visual sub-states only. The core state machine (<code>state-machine.ts</code>) keeps its 4-state model (<code>idle | recording | processing | speaking</code>).</p>
+<hr />
+<h2 id="2-car-mode-webgl-liquid-orb">2. Car Mode: WebGL Liquid Orb<a class="headerlink" href="#2-car-mode-webgl-liquid-orb" title="Permanent link">&para;</a></h2>
+<h3 id="21-layout">2.1 Layout<a class="headerlink" href="#21-layout" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌──────────────────────────────────────┐
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│  Jarvis                          ⚙️  │  top bar: bot name (left) + settings icon (right)
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│  正在聆听...                          │  status text below bot name
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│                                      │
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│           ╭━━━━━━━━━━╮               │
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│         ╭╯ ∿∿∿∿∿∿∿∿  ╰╮             │
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│        ╭╯  ∿∿ Orb ∿∿   ╰╮           │  center: Orb (~40vh diameter)
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│        ╰╮  ∿∿∿∿∿∿∿∿  ╭╯            │
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│         ╰╮ ∿∿∿∿∿∿∿∿ ╭╯             │
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│           ╰━━━━━━━━━━╯               │
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│                                      │
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>│         ← swipe to switch bot →      │  gesture hint (shown once)
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│                                      │
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│         [ 🔇 ]        [ ✕ ]         │  bottom: mute + exit car mode
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>└──────────────────────────────────────┘
+</code></pre></div>
+<h3 id="22-orb-implementation">2.2 Orb Implementation<a class="headerlink" href="#22-orb-implementation" title="Permanent link">&para;</a></h3>
+<p><strong>Technology</strong>: Three.js with a custom shader material on an IcoSphereGeometry.</p>
+<p><strong>Approach</strong>: Vertex displacement shader driven by:
+- Base noise (Simplex 3D) for organic surface movement
+- State-dependent parameters (amplitude, frequency, speed, color)
+- Audio RMS input for real-time voice reactivity</p>
+<p><strong>Shader uniforms</strong>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">uniform</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">u_time</span><span class="p">;</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">uniform</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">u_rms</span><span class="p">;</span><span class="w">           </span><span class="c1">// 0.0 - 1.0, real-time audio level</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">uniform</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">u_stateBlend</span><span class="p">;</span><span class="w">    </span><span class="c1">// 0.0 - 1.0, transition progress</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">uniform</span><span class="w"> </span><span class="kt">vec3</span><span class="w">  </span><span class="n">u_colorA</span><span class="p">;</span><span class="w">        </span><span class="c1">// current state color</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">uniform</span><span class="w"> </span><span class="kt">vec3</span><span class="w">  </span><span class="n">u_colorB</span><span class="p">;</span><span class="w">        </span><span class="c1">// target state color (during transition)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">uniform</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">u_noiseAmp</span><span class="p">;</span><span class="w">      </span><span class="c1">// noise displacement amplitude</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="k">uniform</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">u_noiseFreq</span><span class="p">;</span><span class="w">     </span><span class="c1">// noise frequency</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">uniform</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">u_pulseSpeed</span><span class="p">;</span><span class="w">    </span><span class="c1">// breathing/pulse speed</span>
+</code></pre></div></p>
+<p><strong>State-specific parameters</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>noiseAmp</th>
+<th>noiseFreq</th>
+<th>pulseSpeed</th>
+<th>Extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>idle</td>
+<td>0.03</td>
+<td>1.5</td>
+<td>0.8</td>
+<td>Gentle breathing scale</td>
+</tr>
+<tr>
+<td>idle-wakeword</td>
+<td>0.04</td>
+<td>2.0</td>
+<td>1.2</td>
+<td>Slightly more active</td>
+</tr>
+<tr>
+<td>recording</td>
+<td>0.08 + rms*0.12</td>
+<td>3.0</td>
+<td>2.0</td>
+<td>RMS drives amplitude, orb expands</td>
+</tr>
+<tr>
+<td>processing</td>
+<td>0.02</td>
+<td>1.0</td>
+<td>0.5</td>
+<td>Shrinks, internal glow rotation</td>
+</tr>
+<tr>
+<td>speaking</td>
+<td>0.05 + ttsRms*0.10</td>
+<td>2.5</td>
+<td>1.5</td>
+<td>TTS amplitude drives deformation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Transitions</strong>: Lerp all uniforms over 300ms using <code>THREE.Clock</code> delta. Color transitions use smooth step.</p>
+<p><strong>Glow effect</strong>: Post-processing bloom pass (Three.js <code>UnrealBloomPass</code>) with low threshold, giving the orb an ambient glow that intensifies per state.</p>
+<p><strong>Performance safeguards</strong>:
+- Target 30fps (not 60) to reduce GPU load on car devices
+- Use <code>renderer.setPixelRatio(Math.min(devicePixelRatio, 2))</code> to cap resolution
+- Dispose renderer on exit car mode
+- Use <code>requestAnimationFrame</code> with visibility check</p>
+<h3 id="23-car-mode-info-layer">2.3 Car Mode Info Layer<a class="headerlink" href="#23-car-mode-info-layer" title="Permanent link">&para;</a></h3>
+<p><strong>Top bar</strong> (HTML overlay on top of WebGL canvas):
+- Left: Bot avatar emoji + name (e.g., "🤖 Jarvis")
+- Right: Settings gear icon (opens settings panel overlay)
+- Below name: Status text ("正在聆听...", "思考中...", "说话中...")
+- Auto-hide after 5s idle, reappear on any state change or tap</p>
+<p><strong>Bottom bar</strong>:
+- Two circular icon buttons: Mute (🔇/🔊 toggle) and Exit (✕)
+- Semi-transparent background, always visible
+- Large touch targets (min 56px) for driving safety</p>
+<p><strong>Swipe gesture</strong>: Reuse existing car-mode swipe logic from <code>car-mode.ts</code>. Add a one-time tooltip "← 左滑/右滑切换Bot →" that appears on first car mode entry, stored in localStorage.</p>
+<h3 id="24-new-files">2.4 New Files<a class="headerlink" href="#24-new-files" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui/orb-renderer.ts</code></td>
+<td>Three.js scene setup, animation loop, state transitions</td>
+</tr>
+<tr>
+<td><code>ui/orb-shaders.ts</code></td>
+<td>GLSL vertex/fragment shader strings</td>
+</tr>
+<tr>
+<td><code>ui/car-mode-ui.ts</code></td>
+<td>Car mode HTML overlay (info layer, buttons)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-non-car-mode-enhanced-css-animations">3. Non-Car Mode: Enhanced CSS Animations<a class="headerlink" href="#3-non-car-mode-enhanced-css-animations" title="Permanent link">&para;</a></h2>
+<h3 id="31-no-layout-changes">3.1 No Layout Changes<a class="headerlink" href="#31-no-layout-changes" title="Permanent link">&para;</a></h3>
+<p>The mic button stays at 84px (wide) / 70px (narrow). All enhancements are CSS-only with minor JS for RMS-driven custom properties.</p>
+<h3 id="32-animation-upgrades-per-state">3.2 Animation Upgrades Per State<a class="headerlink" href="#32-animation-upgrades-per-state" title="Permanent link">&para;</a></h3>
+<h4 id="idle">Idle<a class="headerlink" href="#idle" title="Permanent link">&para;</a></h4>
+<p><strong>Before</strong>: <code>mic-breathe</code> (scale 1→1.02, single glow)
+<strong>After</strong>: <code>mic-breathe-v2</code>
+- Multi-layer box-shadow: 3 concentric soft glows with staggered opacity
+- Subtle <code>translateY</code> oscillation (0 → -3px → 0) over 4s
+- Background gradient subtle hue rotation (via <code>filter: hue-rotate</code>)</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">mic-breathe-v2</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">0</span><span class="o">%,</span><span class="w"> </span><span class="nt">100</span><span class="o">%</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">translateY</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="nb">scale</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="k">box-shadow</span><span class="p">:</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">12</span><span class="kt">px</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">134</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mf">0.10</span><span class="p">),</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">24</span><span class="kt">px</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">134</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mf">0.06</span><span class="p">),</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">      </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">40</span><span class="kt">px</span><span class="w"> </span><span class="mi">8</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">134</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mf">0.03</span><span class="p">);</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nt">50</span><span class="o">%</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">translateY</span><span class="p">(</span><span class="mi">-3</span><span class="kt">px</span><span class="p">)</span><span class="w"> </span><span class="nb">scale</span><span class="p">(</span><span class="mf">1.02</span><span class="p">);</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="k">box-shadow</span><span class="p">:</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">16</span><span class="kt">px</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">134</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mf">0.15</span><span class="p">),</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">      </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">32</span><span class="kt">px</span><span class="w"> </span><span class="mi">8</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">134</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mf">0.08</span><span class="p">),</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">      </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">48</span><span class="kt">px</span><span class="w"> </span><span class="mi">12</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">134</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mf">0.04</span><span class="p">);</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">}</span>
+</code></pre></div>
+<h4 id="idle-wakeword">Idle-Wakeword<a class="headerlink" href="#idle-wakeword" title="Permanent link">&para;</a></h4>
+<p>Same as idle but with a pulsing teal tint and slightly faster rhythm (3s instead of 4s), indicating active listening.</p>
+<h4 id="recording">Recording<a class="headerlink" href="#recording" title="Permanent link">&para;</a></h4>
+<p><strong>Before</strong>: <code>mic-recording-pulse</code> (single expanding ring)
+<strong>After</strong>: <code>mic-recording-v2</code>
+- 3 staggered expanding rings (using <code>::before</code>, <code>::after</code>, and an extra wrapper pseudo-element via a <code>.recording-rings</code> wrapper)
+- Each ring offset by 0.3s delay
+- RMS-driven <code>--mic-rms</code> CSS variable controls:
+  - <code>scale(calc(1 + var(--mic-rms) * 0.15))</code> on the button itself
+  - Ring expansion speed (faster with louder voice)
+- Color: red with warm glow</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">#</span><span class="nn">mic-btn</span><span class="p">.</span><span class="nc">recording</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">scale</span><span class="p">(</span><span class="nb">calc</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--mic-rms</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.15</span><span class="p">));</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="k">border-color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--recording</span><span class="p">);</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="k">box-shadow</span><span class="p">:</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="nb">calc</span><span class="p">(</span><span class="mi">12</span><span class="kt">px</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--mic-rms</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">20</span><span class="kt">px</span><span class="p">)</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">235</span><span class="p">,</span><span class="w"> </span><span class="mi">77</span><span class="p">,</span><span class="w"> </span><span class="mi">75</span><span class="p">,</span><span class="w"> </span><span class="mf">0.3</span><span class="p">),</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="nb">calc</span><span class="p">(</span><span class="mi">24</span><span class="kt">px</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--mic-rms</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">30</span><span class="kt">px</span><span class="p">)</span><span class="w"> </span><span class="mi">6</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">235</span><span class="p">,</span><span class="w"> </span><span class="mi">77</span><span class="p">,</span><span class="w"> </span><span class="mi">75</span><span class="p">,</span><span class="w"> </span><span class="mf">0.15</span><span class="p">);</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="k">transition</span><span class="p">:</span><span class="w"> </span><span class="k">transform</span><span class="w"> </span><span class="mf">0.05</span><span class="kt">s</span><span class="w"> </span><span class="kc">ease-out</span><span class="p">;</span><span class="w"> </span><span class="c">/* fast RMS response */</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
+</code></pre></div>
+<p>Three expanding rings via pseudo-elements on a wrapper:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">.</span><span class="nc">mic-ring</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="k">position</span><span class="p">:</span><span class="w"> </span><span class="kc">absolute</span><span class="p">;</span><span class="w"> </span><span class="k">inset</span><span class="p">:</span><span class="w"> </span><span class="mi">-8</span><span class="kt">px</span><span class="p">;</span><span class="w"> </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="kt">%</span><span class="p">;</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--recording</span><span class="p">);</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="k">animation</span><span class="p">:</span><span class="w"> </span><span class="n">ring-expand</span><span class="w"> </span><span class="mf">1.4</span><span class="kt">s</span><span class="w"> </span><span class="kc">ease-out</span><span class="w"> </span><span class="kc">infinite</span><span class="p">;</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">}</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">.</span><span class="nc">mic-ring</span><span class="p">:</span><span class="nd">nth-child</span><span class="o">(</span><span class="nt">2</span><span class="o">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">animation-delay</span><span class="p">:</span><span class="w"> </span><span class="mf">0.3</span><span class="kt">s</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">.</span><span class="nc">mic-ring</span><span class="p">:</span><span class="nd">nth-child</span><span class="o">(</span><span class="nt">3</span><span class="o">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">animation-delay</span><span class="p">:</span><span class="w"> </span><span class="mf">0.6</span><span class="kt">s</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">ring-expand</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="nt">0</span><span class="o">%</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">scale</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mf">0.6</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nt">100</span><span class="o">%</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">transform</span><span class="p">:</span><span class="w"> </span><span class="nb">scale</span><span class="p">(</span><span class="mf">1.8</span><span class="p">);</span><span class="w"> </span><span class="k">opacity</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">}</span>
+</code></pre></div></p>
+<h4 id="processing">Processing<a class="headerlink" href="#processing" title="Permanent link">&para;</a></h4>
+<p><strong>Before</strong>: <code>mic-processing-spin</code> + <code>mic-processing-glow</code>
+<strong>After</strong>: <code>mic-processing-v2</code>
+- Rotating conic-gradient border (simulated via a rotating pseudo-element behind the button)
+- The gradient sweeps through orange → amber → gold
+- Subtle pulsing glow</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">#</span><span class="nn">mic-btn</span><span class="p">.</span><span class="nc">processing</span><span class="p">::</span><span class="nd">before</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="k">content</span><span class="p">:</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">;</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="k">position</span><span class="p">:</span><span class="w"> </span><span class="kc">absolute</span><span class="p">;</span><span class="w"> </span><span class="k">inset</span><span class="p">:</span><span class="w"> </span><span class="mi">-4</span><span class="kt">px</span><span class="p">;</span><span class="w"> </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="kt">%</span><span class="p">;</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="nf">conic-gradient</span><span class="p">(</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="n">from</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--processing-angle</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="kt">deg</span><span class="p">),</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="nf">var</span><span class="p">(</span><span class="nv">--processing</span><span class="p">)</span><span class="w"> </span><span class="mi">0</span><span class="kt">deg</span><span class="p">,</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="kc">transparent</span><span class="w"> </span><span class="mi">60</span><span class="kt">deg</span><span class="p">,</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="nf">var</span><span class="p">(</span><span class="nv">--processing</span><span class="p">)</span><span class="w"> </span><span class="mi">180</span><span class="kt">deg</span><span class="p">,</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="kc">transparent</span><span class="w"> </span><span class="mi">240</span><span class="kt">deg</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="p">);</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="k">animation</span><span class="p">:</span><span class="w"> </span><span class="n">processing-rotate</span><span class="w"> </span><span class="mi">2</span><span class="kt">s</span><span class="w"> </span><span class="kc">linear</span><span class="w"> </span><span class="kc">infinite</span><span class="p">;</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="k">mask</span><span class="p">:</span><span class="w"> </span><span class="nb">radial-gradient</span><span class="p">(</span><span class="kc">circle</span><span class="p">,</span><span class="w"> </span><span class="kc">transparent</span><span class="w"> </span><span class="mi">60</span><span class="kt">%</span><span class="p">,</span><span class="w"> </span><span class="kc">black</span><span class="w"> </span><span class="mi">62</span><span class="kt">%</span><span class="p">);</span><span class="w"> </span><span class="c">/* ring shape */</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span><span class="kp">-webkit-</span><span class="k">mask</span><span class="p">:</span><span class="w"> </span><span class="nb">radial-gradient</span><span class="p">(</span><span class="kc">circle</span><span class="p">,</span><span class="w"> </span><span class="kc">transparent</span><span class="w"> </span><span class="mi">60</span><span class="kt">%</span><span class="p">,</span><span class="w"> </span><span class="kc">black</span><span class="w"> </span><span class="mi">62</span><span class="kt">%</span><span class="p">);</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="p">}</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="p">@</span><span class="k">keyframes</span><span class="w"> </span><span class="nt">processing-rotate</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">  </span><span class="nt">to</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">--processing-angle</span><span class="p">:</span><span class="w"> </span><span class="mi">360</span><span class="kt">deg</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="p">}</span>
+</code></pre></div>
+<p>Note: <code>--processing-angle</code> requires <code>@property</code> registration for animation.</p>
+<h4 id="speaking">Speaking<a class="headerlink" href="#speaking" title="Permanent link">&para;</a></h4>
+<p><strong>Before</strong>: <code>mic-speaking-ripple</code> (dual ripple)
+<strong>After</strong>: <code>mic-speaking-v2</code>
+- Dual-layer ripple waves (keep existing approach, refine)
+- Box-shadow amplitude driven by <code>--tts-rms</code> CSS variable
+- Green glow intensity follows TTS volume
+- Inner ring and outer ring with different expansion rates</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">#</span><span class="nn">mic-btn</span><span class="p">.</span><span class="nc">speaking</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="k">border-color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--speaking</span><span class="p">);</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="k">box-shadow</span><span class="p">:</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="nb">calc</span><span class="p">(</span><span class="mi">8</span><span class="kt">px</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--tts-rms</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">24</span><span class="kt">px</span><span class="p">)</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">34</span><span class="p">,</span><span class="w"> </span><span class="mi">181</span><span class="p">,</span><span class="w"> </span><span class="mi">115</span><span class="p">,</span><span class="w"> </span><span class="mf">0.3</span><span class="p">),</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="nb">calc</span><span class="p">(</span><span class="mi">16</span><span class="kt">px</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--tts-rms</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">36</span><span class="kt">px</span><span class="p">)</span><span class="w"> </span><span class="mi">6</span><span class="kt">px</span><span class="w"> </span><span class="nb">rgba</span><span class="p">(</span><span class="mi">34</span><span class="p">,</span><span class="w"> </span><span class="mi">181</span><span class="p">,</span><span class="w"> </span><span class="mi">115</span><span class="p">,</span><span class="w"> </span><span class="mf">0.12</span><span class="p">);</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">}</span>
+</code></pre></div>
+<h4 id="interrupted-transient">Interrupted (transient)<a class="headerlink" href="#interrupted-transient" title="Permanent link">&para;</a></h4>
+<p>Quick bounce-shrink: <code>scale(0.85)</code> → <code>scale(1.05)</code> → <code>scale(1)</code> over 300ms, with color flash from current state color to blue.</p>
+<h3 id="33-js-changes-for-rms-driven-css">3.3 JS Changes for RMS-Driven CSS<a class="headerlink" href="#33-js-changes-for-rms-driven-css" title="Permanent link">&para;</a></h3>
+<p>In <code>mic-ui.ts</code>, the existing <code>setVoiceRipple(rms)</code> function is extended:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">setVoiceRipple</span><span class="p">(</span><span class="nx">rms</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">btn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">&#39;mic-btn&#39;</span><span class="p">);</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">btn</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">norm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">rms</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">0.15</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nx">btn</span><span class="p">.</span><span class="nx">style</span><span class="p">.</span><span class="nx">setProperty</span><span class="p">(</span><span class="s1">&#39;--mic-rms&#39;</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">norm</span><span class="p">));</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="p">}</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">setTtsRipple</span><span class="p">(</span><span class="nx">rms</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">btn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">&#39;mic-btn&#39;</span><span class="p">);</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">btn</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">norm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">min</span><span class="p">(</span><span class="nx">rms</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">0.15</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">);</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">  </span><span class="nx">btn</span><span class="p">.</span><span class="nx">style</span><span class="p">.</span><span class="nx">setProperty</span><span class="p">(</span><span class="s1">&#39;--tts-rms&#39;</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">norm</span><span class="p">));</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="p">}</span>
+</code></pre></div>
+<p>TTS RMS is obtained from the AudioContext analyser during TTS playback.</p>
+<h3 id="34-dark-theme-adjustments">3.4 Dark Theme Adjustments<a class="headerlink" href="#34-dark-theme-adjustments" title="Permanent link">&para;</a></h3>
+<p>All glow colors use <code>rgba()</code> with slightly higher opacity in dark mode to compensate for dark background. Managed via existing CSS variable theming.</p>
+<hr />
+<h2 id="4-state-transition-timing">4. State Transition Timing<a class="headerlink" href="#4-state-transition-timing" title="Permanent link">&para;</a></h2>
+<p>All visual transitions between states use consistent timing:</p>
+<table>
+<thead>
+<tr>
+<th>Transition</th>
+<th>Duration</th>
+<th>Easing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any → recording</td>
+<td>150ms</td>
+<td>ease-out (immediate responsiveness)</td>
+</tr>
+<tr>
+<td>recording → processing</td>
+<td>300ms</td>
+<td>ease-in-out</td>
+</tr>
+<tr>
+<td>processing → speaking</td>
+<td>200ms</td>
+<td>ease-out</td>
+</tr>
+<tr>
+<td>speaking → idle</td>
+<td>400ms</td>
+<td>ease-out (gentle fade)</td>
+</tr>
+<tr>
+<td>Any → interrupted → idle</td>
+<td>300ms total</td>
+<td>spring-like bounce</td>
+</tr>
+</tbody>
+</table>
+<p>Car mode Orb lerps shader uniforms; non-car mode uses CSS <code>transition</code> on relevant properties.</p>
+<hr />
+<h2 id="5-dependencies">5. Dependencies<a class="headerlink" href="#5-dependencies" title="Permanent link">&para;</a></h2>
+<h3 id="new-npm-dependency-car-mode-only">New npm dependency (car mode only)<a class="headerlink" href="#new-npm-dependency-car-mode-only" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>three</code> (Three.js) — loaded dynamically only when entering car mode via <code>await import('three')</code></li>
+</ul>
+<h3 id="no-new-deps-for-non-car-mode">No new deps for non-car mode<a class="headerlink" href="#no-new-deps-for-non-car-mode" title="Permanent link">&para;</a></h3>
+<p>All CSS-based, zero additional dependencies.</p>
+<hr />
+<h2 id="6-file-change-summary">6. File Change Summary<a class="headerlink" href="#6-file-change-summary" title="Permanent link">&para;</a></h2>
+<h3 id="new-files">New Files<a class="headerlink" href="#new-files" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/ui/orb-renderer.ts</code></td>
+<td>Three.js Orb: scene, shaders, animation loop, state API</td>
+</tr>
+<tr>
+<td><code>src/ui/orb-shaders.ts</code></td>
+<td>GLSL vertex/fragment shader source strings</td>
+</tr>
+<tr>
+<td><code>src/ui/car-mode-ui.ts</code></td>
+<td>Car mode overlay: top info bar, bottom controls</td>
+</tr>
+</tbody>
+</table>
+<h3 id="modified-files">Modified Files<a class="headerlink" href="#modified-files" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/styles.css</code></td>
+<td>Replace 4 mic animation keyframes with v2 versions; add car mode overlay styles; add <code>@property --processing-angle</code>; add <code>.mic-ring</code> styles</td>
+</tr>
+<tr>
+<td><code>src/ui/mic-ui.ts</code></td>
+<td>Add <code>setTtsRipple()</code>; add ring DOM elements for recording state; add wakeword visual sub-state</td>
+</tr>
+<tr>
+<td><code>src/settings/car-mode.ts</code></td>
+<td>Integrate Orb renderer init/dispose; mount car-mode-ui overlay; add settings button handler</td>
+</tr>
+<tr>
+<td><code>src/audio/tts.ts</code> (or playback module)</td>
+<td>Emit TTS RMS values during playback for speaking animation</td>
+</tr>
+<tr>
+<td><code>src/index.html</code></td>
+<td>Add car mode overlay container div; add <code>.mic-ring</code> wrapper elements</td>
+</tr>
+<tr>
+<td><code>src/main.ts</code></td>
+<td>Wire TTS RMS → setTtsRipple; wire wakeword state → visual sub-state</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-implementation-order">7. Implementation Order<a class="headerlink" href="#7-implementation-order" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Non-car CSS animation upgrades</strong> — lowest risk, immediate visual improvement</li>
+<li><strong>RMS-driven CSS variables</strong> — wire recording + TTS RMS to CSS custom properties</li>
+<li><strong>Car mode HTML overlay</strong> — info bar, controls, layout</li>
+<li><strong>WebGL Orb renderer</strong> — Three.js scene, shaders, state transitions</li>
+<li><strong>Car mode integration</strong> — wire Orb to state machine, connect RMS, swipe gestures</li>
+<li><strong>Polish &amp; testing</strong> — transitions, dark theme, performance profiling on mobile</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

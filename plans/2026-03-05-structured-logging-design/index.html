@@ -1,0 +1,825 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Hands-free voice runtime for AI agents">
+      
+      
+      
+        <link rel="canonical" href="https://docs.tryailab.com/plans/2026-03-05-structured-logging-design/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Structured Logging System Design - TryVoice</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#structured-logging-system-design" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="TryVoice" class="md-header__button md-logo" aria-label="TryVoice" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TryVoice
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Structured Logging System Design
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="TryVoice" class="md-nav__button md-logo" aria-label="TryVoice" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    TryVoice
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#status-approved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status: Approved
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#date-2026-03-05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Date: 2026-03-05
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unified-log-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unified Log Schema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unified Log Schema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#field-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Field definitions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#component-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Component Map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Component Map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#frontend-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frontend components
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#backend-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backend components
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#frontend-logger-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frontend Logger module
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#websocket-protocol-addition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WebSocket protocol addition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#backend-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backend changes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#file-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        File layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coding-agent-query-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coding Agent Query Examples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration Strategy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#future-extensions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Future Extensions
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="structured-logging-system-design">Structured Logging System Design<a class="headerlink" href="#structured-logging-system-design" title="Permanent link">&para;</a></h1>
+<h2 id="status-approved">Status: Approved<a class="headerlink" href="#status-approved" title="Permanent link">&para;</a></h2>
+<h2 id="date-2026-03-05">Date: 2026-03-05<a class="headerlink" href="#date-2026-03-05" title="Permanent link">&para;</a></h2>
+<h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
+<p>TryVoice is a production-grade voice assistant system. The backend (Python/FastAPI)
+already uses loguru with file rotation and optional JSON output. The frontend
+(TypeScript/Vite) uses raw <code>console.*</code> calls with no persistence or structure.</p>
+<p><strong>Primary consumer</strong>: Coding Agent (Claude) querying logs via <code>jq</code>/<code>grep</code> to
+diagnose issues.</p>
+<h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
+<p>Unified structured logging across frontend and backend with:
+- Single JSON schema for all log entries (NDJSON format)
+- Frontend logs sent to backend via existing WebSocket, written to separate file
+- In-memory ring buffer on frontend to survive brief disconnects
+- Zero new dependencies (frontend logger is hand-written, backend reuses loguru)</p>
+<h2 id="constraints">Constraints<a class="headerlink" href="#constraints" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Single-machine deployment first, architecture allows centralized collection later
+  (swap file sink for stdout → any collector)</li>
+<li>No UI for log querying — Coding Agent uses <code>jq</code> on JSON files</li>
+</ul>
+<h2 id="unified-log-schema">Unified Log Schema<a class="headerlink" href="#unified-log-schema" title="Permanent link">&para;</a></h2>
+<p>Every log entry is one JSON line:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;ts&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-03-05T14:32:01.123Z&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;level&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;info&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;server&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">&quot;component&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;session.fsm&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">&quot;message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Turn state transition&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">&quot;session_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;s_abc123&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">&quot;turn_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;t_def456&quot;</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">&quot;data&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;bot_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;bot1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;from&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;TRANSCRIBING&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;to&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;STREAMING&quot;</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">&quot;error&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="field-definitions">Field definitions<a class="headerlink" href="#field-definitions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ts</code></td>
+<td>string (ISO 8601)</td>
+<td>yes</td>
+<td>Event timestamp (client clock for frontend)</td>
+</tr>
+<tr>
+<td><code>level</code></td>
+<td>enum</td>
+<td>yes</td>
+<td><code>debug</code> / <code>info</code> / <code>warn</code> / <code>error</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>enum</td>
+<td>yes</td>
+<td><code>server</code> / <code>client</code></td>
+</tr>
+<tr>
+<td><code>component</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Module identifier, e.g. <code>ws.dispatcher</code>, <code>audio.tts</code>, <code>session.orchestrator</code></td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>string</td>
+<td>yes</td>
+<td>Human-readable event description</td>
+</tr>
+<tr>
+<td><code>session_id</code></td>
+<td>string</td>
+<td>no</td>
+<td>Current session ID, shared across front/back</td>
+</tr>
+<tr>
+<td><code>turn_id</code></td>
+<td>string</td>
+<td>no</td>
+<td>Current turn ID</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td>object</td>
+<td>no</td>
+<td>Structured context (free k/v pairs)</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>string/null</td>
+<td>no</td>
+<td>Error details or stack trace</td>
+</tr>
+</tbody>
+</table>
+<h2 id="component-map">Component Map<a class="headerlink" href="#component-map" title="Permanent link">&para;</a></h2>
+<h3 id="frontend-components">Frontend components<a class="headerlink" href="#frontend-components" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui.mic-state</code></td>
+<td>BotMicState transitions (recording/processing/speaking)</td>
+</tr>
+<tr>
+<td><code>ui.app</code></td>
+<td>App lifecycle, initialization</td>
+</tr>
+<tr>
+<td><code>ws.client</code></td>
+<td>WebSocket connect/disconnect/reconnect</td>
+</tr>
+<tr>
+<td><code>ws.dispatcher</code></td>
+<td>Message dispatch, outbox</td>
+</tr>
+<tr>
+<td><code>audio.stt</code></td>
+<td>Speech-to-text (browser STT, Whisper)</td>
+</tr>
+<tr>
+<td><code>audio.tts</code></td>
+<td>Text-to-speech playback (Azure, Edge)</td>
+</tr>
+<tr>
+<td><code>audio.player</code></td>
+<td>Audio queue, playback events</td>
+</tr>
+<tr>
+<td><code>recording.ptt</code></td>
+<td>Push-to-talk recorder</td>
+</tr>
+<tr>
+<td><code>wakeword</code></td>
+<td>Wake word detection, voiceprint</td>
+</tr>
+<tr>
+<td><code>store.chat</code></td>
+<td>Chat message store</td>
+</tr>
+<tr>
+<td><code>network.sync</code></td>
+<td>History sync</td>
+</tr>
+</tbody>
+</table>
+<h3 id="backend-components">Backend components<a class="headerlink" href="#backend-components" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session.orchestrator</code></td>
+<td>Turn orchestration, FSM transitions</td>
+</tr>
+<tr>
+<td><code>session.turn_executor</code></td>
+<td>Individual turn execution</td>
+</tr>
+<tr>
+<td><code>session.fsm</code></td>
+<td>Turn state machine (IDLE→LISTENING→TRANSCRIBING→STREAMING→SPEAKING)</td>
+</tr>
+<tr>
+<td><code>ws.handler</code></td>
+<td>WebSocket connection handling</td>
+</tr>
+<tr>
+<td><code>ws.router</code></td>
+<td>Message routing</td>
+</tr>
+<tr>
+<td><code>adapter.registry</code></td>
+<td>Adapter registration/discovery</td>
+</tr>
+<tr>
+<td><code>adapter.&lt;name&gt;</code></td>
+<td>Specific adapter (anthropic, openclaw, etc.)</td>
+</tr>
+<tr>
+<td><code>voice.stt</code></td>
+<td>Server-side STT</td>
+</tr>
+<tr>
+<td><code>voice.tts</code></td>
+<td>Server-side TTS</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>Configuration loading</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td>History persistence, sync</td>
+</tr>
+</tbody>
+</table>
+<h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
+<h3 id="frontend-logger-module">Frontend Logger module<a class="headerlink" href="#frontend-logger-module" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Logger (src/logging/logger.ts)
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── createLogger(component) → returns { debug, info, warn, error }
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>├── Ring buffer (capacity: 500 entries)
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>├── Console output (dev mode only, respects log level)
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>└── flush() → sends buffered entries via WebSocket as &quot;log:batch&quot; message
+</code></pre></div>
+<ul>
+<li><code>createLogger("ws.client")</code> returns a scoped logger</li>
+<li>Each call appends to ring buffer + optionally writes to console</li>
+<li>Periodic flush (every 5s) or on buffer threshold (100 entries)</li>
+<li>On WS reconnect, flush immediately</li>
+<li>Log level configurable via <code>LOG_LEVEL</code> env var (default: <code>info</code> in prod, <code>debug</code> in dev)</li>
+</ul>
+<h3 id="websocket-protocol-addition">WebSocket protocol addition<a class="headerlink" href="#websocket-protocol-addition" title="Permanent link">&para;</a></h3>
+<p>New message type <code>log:batch</code>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;log:batch&quot;</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">&quot;entries&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* array of log schema objects */</span><span class="w"> </span><span class="p">]</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
+</code></pre></div></p>
+<p>Backend handler writes entries to <code>client.log</code> file via loguru sink.</p>
+<h3 id="backend-changes">Backend changes<a class="headerlink" href="#backend-changes" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>loguru format</strong>: Switch default <code>SERVER_LOG_FORMAT</code> to <code>json</code></li>
+<li><strong>Structured context</strong>: Use loguru's <code>bind()</code> to attach <code>session_id</code>, <code>turn_id</code>,
+   <code>component</code> to log calls instead of f-string interpolation</li>
+<li><strong>Client log file</strong>: New sink at <code>{USER_DATA_DIR}/logs/client.log</code> with same
+   rotation/retention as <code>server.log</code></li>
+<li><strong>Log handler</strong>: New WS message handler for <code>log:batch</code> that validates and
+   writes to client log sink</li>
+</ol>
+<h3 id="file-layout">File layout<a class="headerlink" href="#file-layout" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>{USER_DATA_DIR}/logs/
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>├── server.log      # Backend logs (NDJSON)
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>└── client.log      # Frontend logs received via WS (NDJSON)
+</code></pre></div>
+<h2 id="coding-agent-query-examples">Coding Agent Query Examples<a class="headerlink" href="#coding-agent-query-examples" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Full trace for a specific turn (both frontend and backend)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>jq<span class="w"> </span><span class="s1">&#39;select(.turn_id == &quot;t_def456&quot;)&#39;</span><span class="w"> </span>server.log<span class="w"> </span>client.log
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># All errors in last hour</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>jq<span class="w"> </span><span class="s1">&#39;select(.level == &quot;error&quot; and .ts &gt; &quot;2026-03-05T13:00:00&quot;)&#39;</span><span class="w"> </span>server.log<span class="w"> </span>client.log
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Mic state transitions for a session</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>jq<span class="w"> </span><span class="s1">&#39;select(.session_id == &quot;s_abc&quot; and .component == &quot;ui.mic-state&quot;)&#39;</span><span class="w"> </span>client.log
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># FSM state flow for a turn</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>jq<span class="w"> </span><span class="s1">&#39;select(.turn_id == &quot;t_123&quot; and .component == &quot;session.fsm&quot;)&#39;</span><span class="w"> </span>server.log
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># WebSocket issues</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>jq<span class="w"> </span><span class="s1">&#39;select(.component | startswith(&quot;ws.&quot;)) | select(.level == &quot;warn&quot; or .level == &quot;error&quot;)&#39;</span><span class="w"> </span>server.log<span class="w"> </span>client.log
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># Adapter errors</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>jq<span class="w"> </span><span class="s1">&#39;select(.component | startswith(&quot;adapter.&quot;))&#39;</span><span class="w"> </span>server.log
+</code></pre></div>
+<h2 id="migration-strategy">Migration Strategy<a class="headerlink" href="#migration-strategy" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Backend: Add <code>component</code> field via loguru <code>bind()</code>, switch to JSON format</li>
+<li>Frontend: Create <code>Logger</code> module, replace <code>console.*</code> calls one file at a time</li>
+<li>Add <code>log:batch</code> WS handler on backend</li>
+<li>Existing <code>console.*</code> calls continue to work during migration — no big bang</li>
+</ol>
+<h2 id="future-extensions">Future Extensions<a class="headerlink" href="#future-extensions" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Centralized logging: Change file sinks to stdout, pipe to Loki/ELK/CloudWatch</li>
+<li>Web UI: Query endpoint over the NDJSON files (optional, not planned)</li>
+<li>Metrics extraction: Parse structured logs for latency/error-rate dashboards</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

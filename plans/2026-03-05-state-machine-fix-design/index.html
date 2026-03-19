@@ -1,0 +1,1148 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Hands-free voice runtime for AI agents">
+      
+      
+      
+        <link rel="canonical" href="https://docs.tryailab.com/plans/2026-03-05-state-machine-fix-design/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Frontend State Machine Fix — Design Document - TryVoice</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#frontend-state-machine-fix-design-document" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="TryVoice" class="md-header__button md-logo" aria-label="TryVoice" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TryVoice
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Frontend State Machine Fix — Design Document
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="TryVoice" class="md-nav__button md-logo" aria-label="TryVoice" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    TryVoice
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#background" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Background
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#work-stream-1-micstate-transition-guard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Work Stream 1: micState Transition Guard
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Work Stream 1: micState Transition Guard">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-delete-dead-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Delete dead code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-add-transition-whitelist-to-setbotmicstate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Add transition whitelist to setBotMicState
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-wsclose-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 ws:close cleanup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#work-stream-2-transient-status-text-auto-revert" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Work Stream 2: Transient Status Text Auto-Revert
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Work Stream 2: Transient Status Text Auto-Revert">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#solution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Solution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#work-stream-3-status-text-derived-from-micstate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Work Stream 3: Status Text Derived from micState
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Work Stream 3: Status Text Derived from micState">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#problem_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#solution_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Solution
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Solution">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-define-statusreason-per-micstate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Define statusReason per micState
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-new-api-setbotmicstatebotid-state-reason" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 New API: setBotMicState(botId, state, reason?)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-status-derivation-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Status derivation table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-server-status-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Server status messages
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-wakeword-initialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Wakeword initialization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-migration-approach" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Migration approach
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-network-overlay" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Network overlay
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests-for-work-stream-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests for Work Stream 3
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execution-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution Order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#28-call-sites-planned-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        28 Call Sites — Planned Changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="frontend-state-machine-fix-design-document">Frontend State Machine Fix — Design Document<a class="headerlink" href="#frontend-state-machine-fix-design-document" title="Permanent link">&para;</a></h1>
+<p><strong>Date:</strong> 2026-03-05
+<strong>Scope:</strong> <code>apps/client-web/frontend/src/</code> — three work streams</p>
+<hr />
+<h2 id="background">Background<a class="headerlink" href="#background" title="Permanent link">&para;</a></h2>
+<p>The frontend has two independent display layers that are set separately at every call site with no interlock:</p>
+<ul>
+<li><strong>micState</strong> (<code>_botMicState</code>): per-bot, 4 values (<code>'' / recording / processing / speaking</code>), drives mic button CSS</li>
+<li><strong>statusText</strong> (<code>statusEl.textContent</code>): 22 distinct status strings, driven by various sources</li>
+</ul>
+<p>The global <code>AppState</code> in <code>state-machine.ts</code> is dead code (zero production callers). All state management goes through <code>setBotMicState()</code> in <code>app-state.ts</code> (28 call sites).</p>
+<hr />
+<h2 id="work-stream-1-micstate-transition-guard">Work Stream 1: micState Transition Guard<a class="headerlink" href="#work-stream-1-micstate-transition-guard" title="Permanent link">&para;</a></h2>
+<h3 id="11-delete-dead-code">1.1 Delete dead code<a class="headerlink" href="#11-delete-dead-code" title="Permanent link">&para;</a></h3>
+<p>Remove <code>core/state-machine.ts</code> and its test <code>__tests__/state-machine.test.ts</code>. Remove all imports of <code>setAppState</code>, <code>getAppState</code>, <code>isRecording</code>, <code>isProcessing</code>, <code>isSpeaking</code>, <code>isIdle</code> from <code>core/state-machine</code>.</p>
+<h3 id="12-add-transition-whitelist-to-setbotmicstate">1.2 Add transition whitelist to <code>setBotMicState</code><a class="headerlink" href="#12-add-transition-whitelist-to-setbotmicstate" title="Permanent link">&para;</a></h3>
+<p>Allowed transitions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>&#39;&#39; → recording       user starts recording
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>&#39;&#39; → processing      text input / server status
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>recording → &#39;&#39;       cancel / too short / error
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>recording → processing  STT starts
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>processing → &#39;&#39;      done / error / timeout
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>processing → speaking   audio_chunk arrives
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>speaking → &#39;&#39;        audio done
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>* → &#39;&#39;               reset to idle (always allowed)
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>same → same          no-op (already deduplicated)
+</code></pre></div>
+<p>Blocked (console.warn + ignore):</p>
+<table>
+<thead>
+<tr>
+<th>Illegal</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'' → speaking</code></td>
+<td>play without processing</td>
+</tr>
+<tr>
+<td><code>recording → speaking</code></td>
+<td>play while recording</td>
+</tr>
+<tr>
+<td><code>speaking → recording</code></td>
+<td>barge-in must go through '' first</td>
+</tr>
+<tr>
+<td><code>speaking → processing</code></td>
+<td>two pipelines conflict</td>
+</tr>
+<tr>
+<td><code>processing → recording</code></td>
+<td>previous round not finished</td>
+</tr>
+</tbody>
+</table>
+<p>Implementation in <code>app-state.ts</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kr">type</span><span class="w"> </span><span class="nx">BotMicState</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;recording&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;processing&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;speaking&#39;</span><span class="p">;</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kd">const</span><span class="w"> </span><span class="nx">ALLOWED_TRANSITIONS</span><span class="o">:</span><span class="w"> </span><span class="kt">Record</span><span class="o">&lt;</span><span class="nx">BotMicState</span><span class="p">,</span><span class="w"> </span><span class="nb">Set</span><span class="o">&lt;</span><span class="nx">BotMicState</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="s1">&#39;&#39;</span><span class="o">:</span><span class="w">           </span><span class="ow">new</span><span class="w"> </span><span class="nb">Set</span><span class="p">([</span><span class="s1">&#39;recording&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;processing&#39;</span><span class="p">]),</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="s1">&#39;recording&#39;</span><span class="o">:</span><span class="w">  </span><span class="ow">new</span><span class="w"> </span><span class="nb">Set</span><span class="p">([</span><span class="s1">&#39;processing&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">]),</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="s1">&#39;processing&#39;</span><span class="o">:</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Set</span><span class="p">([</span><span class="s1">&#39;speaking&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">]),</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="s1">&#39;speaking&#39;</span><span class="o">:</span><span class="w">   </span><span class="ow">new</span><span class="w"> </span><span class="nb">Set</span><span class="p">([</span><span class="s1">&#39;&#39;</span><span class="p">]),</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">};</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">setBotMicState</span><span class="p">(</span><span class="nx">botId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">state</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">prev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">_botMicState</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">)</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">BotMicState</span><span class="p">;</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">state</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">)</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">BotMicState</span><span class="p">;</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">prev</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">next</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">ALLOWED_TRANSITIONS</span><span class="p">[</span><span class="nx">prev</span><span class="p">]</span><span class="o">?</span><span class="p">.</span><span class="nx">has</span><span class="p">(</span><span class="nx">next</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">warn</span><span class="p">(</span><span class="sb">`[BotMicState] illegal </span><span class="si">${</span><span class="nx">prev</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="si">}</span><span class="sb"> -&gt; </span><span class="si">${</span><span class="nx">next</span><span class="si">}</span><span class="sb">, ignored`</span><span class="p">);</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span><span class="nx">_botMicState</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">next</span><span class="p">;</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span><span class="c1">// ... existing timeout management</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="p">}</span>
+</code></pre></div>
+<p>Key design: <code>* -&gt; ''</code> always allowed (reset is always safe). <code>resetBotToIdle</code> sets <code>_botMicState[botId] = ''</code> directly, bypassing the guard — this is intentional for emergency resets.</p>
+<h3 id="13-wsclose-cleanup">1.3 ws:close cleanup<a class="headerlink" href="#13-wsclose-cleanup" title="Permanent link">&para;</a></h3>
+<p>In <code>createOnWsClose</code> (ws-lifecycle.ts), reset all bots:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">resetBotToIdle</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;../ui/app-state&#39;</span><span class="p">;</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">BOT_IDS</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;../core/types&#39;</span><span class="p">;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">createOnWsClose</span><span class="p">(</span><span class="nx">setStatus</span><span class="o">:</span><span class="w"> </span><span class="kt">SetStatusFn</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">onWsClose</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">BOT_IDS</span><span class="p">)</span><span class="w"> </span><span class="nx">resetBotToIdle</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nx">showBanner</span><span class="p">(</span><span class="s1">&#39;ws-disconnected&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;error.connection_lost&#39;</span><span class="p">));</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="nx">setStatus</span><span class="p">(</span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.reconnecting&#39;</span><span class="p">));</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="p">};</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="14-tests">1.4 Tests<a class="headerlink" href="#14-tests" title="Permanent link">&para;</a></h3>
+<p>New file <code>__tests__/bot-mic-state.test.ts</code>:</p>
+<ul>
+<li>All 7 legal transitions succeed</li>
+<li>All 5 illegal transitions are rejected (console.warn, state unchanged)</li>
+<li><code>resetBotToIdle</code> works from any state</li>
+<li>Processing timeout fires after 30s and emits <code>bot:processing-timeout</code></li>
+<li><code>setBotMicState</code> with same value is no-op</li>
+</ul>
+<hr />
+<h2 id="work-stream-2-transient-status-text-auto-revert">Work Stream 2: Transient Status Text Auto-Revert<a class="headerlink" href="#work-stream-2-transient-status-text-auto-revert" title="Permanent link">&para;</a></h2>
+<h3 id="problem">Problem<a class="headerlink" href="#problem" title="Permanent link">&para;</a></h3>
+<p>Transient status messages ("not heard", "too short", "cancelled", etc.) persist in the status bar until the next user action. If the user doesn't interact, the status bar shows stale text indefinitely.</p>
+<h3 id="solution">Solution<a class="headerlink" href="#solution" title="Permanent link">&para;</a></h3>
+<p>Add an auto-revert mechanism: transient statuses revert to default text after 2.5 seconds.</p>
+<p>In <code>status-bar.ts</code>, add a set of transient status keys and a revert timer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">TRANSIENT_STATUSES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Set</span><span class="p">([</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.stopped_reading&#39;</span><span class="p">),</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.not_heard&#39;</span><span class="p">),</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.recording_too_short&#39;</span><span class="p">),</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.cancelled&#39;</span><span class="p">),</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.reset_done&#39;</span><span class="p">),</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.reset_failed&#39;</span><span class="p">),</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.reset_timeout&#39;</span><span class="p">),</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.sync_failed&#39;</span><span class="p">),</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.echo_suspected&#39;</span><span class="p">),</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">]);</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="kd">let</span><span class="w"> </span><span class="nx">_revertTimer</span><span class="o">:</span><span class="w"> </span><span class="kt">ReturnType</span><span class="o">&lt;</span><span class="ow">typeof</span><span class="w"> </span><span class="nx">setTimeout</span><span class="o">&gt;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="kd">const</span><span class="w"> </span><span class="nx">REVERT_DELAY_MS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2500</span><span class="p">;</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="c1">// Inside setStatusText, after setting the text:</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">TRANSIENT_STATUSES</span><span class="p">.</span><span class="nx">has</span><span class="p">(</span><span class="nx">next</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">_revertTimer</span><span class="p">)</span><span class="w"> </span><span class="nx">clearTimeout</span><span class="p">(</span><span class="nx">_revertTimer</span><span class="p">);</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">  </span><span class="nx">_revertTimer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">    </span><span class="nx">_revertTimer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">    </span><span class="nx">setStatusText</span><span class="p">(</span><span class="nx">defaultText</span><span class="p">,</span><span class="w"> </span><span class="nx">defaultText</span><span class="p">);</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">  </span><span class="p">},</span><span class="w"> </span><span class="nx">REVERT_DELAY_MS</span><span class="p">);</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">_revertTimer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">clearTimeout</span><span class="p">(</span><span class="nx">_revertTimer</span><span class="p">);</span><span class="w"> </span><span class="nx">_revertTimer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Transient status reverts after 2.5s (use <code>vi.useFakeTimers</code>)</li>
+<li>Non-transient status does NOT revert</li>
+<li>New status clears pending revert timer</li>
+</ul>
+<hr />
+<h2 id="work-stream-3-status-text-derived-from-micstate">Work Stream 3: Status Text Derived from micState<a class="headerlink" href="#work-stream-3-status-text-derived-from-micstate" title="Permanent link">&para;</a></h2>
+<h3 id="problem_1">Problem<a class="headerlink" href="#problem_1" title="Permanent link">&para;</a></h3>
+<p>Status text and micState are set independently at 40+ call sites. No single source of truth.</p>
+<h3 id="solution_1">Solution<a class="headerlink" href="#solution_1" title="Permanent link">&para;</a></h3>
+<p>Introduce a sub-state concept: within each micState, there's a <code>statusReason</code> that determines the status text. The status text is always <strong>derived</strong> from <code>(micState, statusReason)</code>, never set directly.</p>
+<h4 id="31-define-statusreason-per-micstate">3.1 Define statusReason per micState<a class="headerlink" href="#31-define-statusreason-per-micstate" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kr">type</span><span class="w"> </span><span class="nx">IdleReason</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;default&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;stopped_reading&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;not_heard&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;too_short&#39;</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;cancelled&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;reset_done&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;reset_failed&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;reset_timeout&#39;</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;sync_failed&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;echo_suspected&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;no_mic&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;mic_denied&#39;</span><span class="p">;</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="kr">type</span><span class="w"> </span><span class="nx">RecordingReason</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;ptt&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;wakeword&#39;</span><span class="p">;</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="kr">type</span><span class="w"> </span><span class="nx">ProcessingReason</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;recognizing&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;processing&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;thinking&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;generating&#39;</span><span class="p">;</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="kr">type</span><span class="w"> </span><span class="nx">SpeakingReason</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;speaking&#39;</span><span class="p">;</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1">// Initialization is a separate phase, not a micState</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="kr">type</span><span class="w"> </span><span class="nx">InitReason</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;wakeword_init&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;waiting_mic&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;wakeword_failed&#39;</span><span class="p">;</span>
+</code></pre></div>
+<h4 id="32-new-api-setbotmicstatebotid-state-reason">3.2 New API: <code>setBotMicState(botId, state, reason?)</code><a class="headerlink" href="#32-new-api-setbotmicstatebotid-state-reason" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">setBotMicState</span><span class="p">(</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nx">botId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nx">state</span><span class="o">:</span><span class="w"> </span><span class="kt">BotMicState</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nx">reason?</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="c1">// ... guard logic ...</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nx">_botMicState</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">next</span><span class="p">;</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="nx">_botStatusReason</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">reason</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">defaultReasonFor</span><span class="p">(</span><span class="nx">next</span><span class="p">);</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span><span class="c1">// Auto-derive and set status text for current bot</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">botId</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">getCurrentBotId</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="nx">syncStatusDisplay</span><span class="p">(</span><span class="nx">botId</span><span class="p">);</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="p">}</span>
+</code></pre></div>
+<p><code>syncStatusDisplay</code> maps <code>(micState, reason)</code> to the correct i18n key and updates both <code>setMicRecordingState</code> (CSS) and <code>setStatusText</code> (text).</p>
+<h4 id="33-status-derivation-table">3.3 Status derivation table<a class="headerlink" href="#33-status-derivation-table" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>micState</th>
+<th>reason</th>
+<th>Status text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>''</code></td>
+<td><code>default</code></td>
+<td><code>status.click_to_talk</code> or <code>status.waiting_wakeword</code> (per inputMode)</td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>not_heard</code></td>
+<td><code>status.not_heard</code> (transient, auto-reverts)</td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>too_short</code></td>
+<td><code>status.recording_too_short</code> (transient)</td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>cancelled</code></td>
+<td><code>status.cancelled</code> (transient)</td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>stopped_reading</code></td>
+<td><code>status.stopped_reading</code> (transient)</td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>reset_done</code></td>
+<td><code>status.reset_done</code> (transient)</td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>reset_failed</code></td>
+<td><code>status.reset_failed</code> (transient)</td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>reset_timeout</code></td>
+<td><code>status.reset_timeout</code> (transient)</td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>sync_failed</code></td>
+<td><code>status.sync_failed</code> (transient)</td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>echo_suspected</code></td>
+<td><code>status.echo_suspected</code> (transient)</td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>no_mic</code></td>
+<td><code>status.no_mic_permission</code></td>
+</tr>
+<tr>
+<td><code>''</code></td>
+<td><code>mic_denied</code></td>
+<td><code>status.no_mic_permission</code></td>
+</tr>
+<tr>
+<td><code>recording</code></td>
+<td><code>ptt</code></td>
+<td><code>recording.listening</code></td>
+</tr>
+<tr>
+<td><code>recording</code></td>
+<td><code>wakeword</code></td>
+<td><code>recording.listening_with_commands</code></td>
+</tr>
+<tr>
+<td><code>processing</code></td>
+<td><code>recognizing</code></td>
+<td><code>status.recognizing</code></td>
+</tr>
+<tr>
+<td><code>processing</code></td>
+<td><code>processing</code></td>
+<td><code>status.processing</code></td>
+</tr>
+<tr>
+<td><code>processing</code></td>
+<td><code>thinking</code></td>
+<td><code>status.thinking</code></td>
+</tr>
+<tr>
+<td><code>processing</code></td>
+<td><code>generating</code></td>
+<td><code>status.generating</code></td>
+</tr>
+<tr>
+<td><code>speaking</code></td>
+<td><code>speaking</code></td>
+<td><code>status.speaking</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="34-server-status-messages">3.4 Server status messages<a class="headerlink" href="#34-server-status-messages" title="Permanent link">&para;</a></h4>
+<p>The <code>compactStatusText</code> function stays, but moves its mapping INTO the <code>case 'status'</code> handler:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">case</span><span class="w"> </span><span class="s1">&#39;status&#39;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">rawTxt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">text</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">);</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">reason</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">classifyServerStatus</span><span class="p">(</span><span class="nx">rawTxt</span><span class="p">);</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="c1">// reason: &#39;thinking&#39; | &#39;processing&#39; | &#39;generating&#39; | &#39;recognizing&#39; | null</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">reason</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="nx">setBotMicState</span><span class="p">(</span><span class="nx">botId</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;processing&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">reason</span><span class="p">);</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span><span class="c1">// Non-processing server statuses stored but don&#39;t change micState</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="nx">setBotStatus</span><span class="p">(</span><span class="nx">botId</span><span class="p">,</span><span class="w"> </span><span class="nx">rawTxt</span><span class="p">);</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">  </span><span class="k">break</span><span class="p">;</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="p">}</span>
+</code></pre></div>
+<h4 id="35-wakeword-initialization">3.5 Wakeword initialization<a class="headerlink" href="#35-wakeword-initialization" title="Permanent link">&para;</a></h4>
+<p>Wakeword init steps are NOT a micState — they happen before the state machine starts. Keep them as direct <code>statusEl.textContent</code> writes, but wrap in a dedicated <code>setInitStatus(text)</code> helper that sets a flag preventing the compactor from mangling the text.</p>
+<h4 id="36-migration-approach">3.6 Migration approach<a class="headerlink" href="#36-migration-approach" title="Permanent link">&para;</a></h4>
+<p>Replace all 40+ independent <code>setMicRecordingState</code> + <code>setStatusText</code> / <code>bus.emit('ui:status-text')</code> pairs with single <code>setBotMicState(botId, state, reason)</code> calls. The <code>syncStatusDisplay</code> function handles both UI and text updates.</p>
+<p>This eliminates:
+- All <code>bus.emit('ui:mic-state', ...)</code> calls
+- All <code>bus.emit('ui:status-text', ...)</code> calls from recording/processing paths
+- All <code>setMicRecordingState(...)</code> calls from business logic (it becomes internal to <code>syncStatusDisplay</code>)</p>
+<h4 id="37-network-overlay">3.7 Network overlay<a class="headerlink" href="#37-network-overlay" title="Permanent link">&para;</a></h4>
+<p><code>ws:close</code> → "reconnecting" is a network overlay that supersedes all micState-derived text. Implement as a separate flag:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kd">let</span><span class="w"> </span><span class="nx">_networkOverlay</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kd">function</span><span class="w"> </span><span class="nx">syncStatusDisplay</span><span class="p">(</span><span class="nx">botId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">_networkOverlay</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span><span class="nx">setStatusBarText</span><span class="p">(</span><span class="nx">_networkOverlay</span><span class="p">);</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="c1">// ... derive from micState + reason ...</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="tests-for-work-stream-3">Tests for Work Stream 3<a class="headerlink" href="#tests-for-work-stream-3" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>setBotMicState(botId, 'processing', 'thinking')</code> → status shows "thinking"</li>
+<li><code>setBotMicState(botId, 'processing', 'generating')</code> → status shows "generating"</li>
+<li>Switching bots syncs status text from new bot's <code>(micState, reason)</code></li>
+<li>Network overlay supersedes micState-derived text</li>
+<li>Server status classified correctly: "思考中" → 'thinking', "生成中" → 'generating'</li>
+</ul>
+<hr />
+<h2 id="execution-order">Execution Order<a class="headerlink" href="#execution-order" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>WS1</strong>: Guard + cleanup + tests (foundation, enables safe refactoring)</li>
+<li><strong>WS2</strong>: Auto-revert (small, independent)</li>
+<li><strong>WS3</strong>: Derived status (largest change, depends on WS1 guard being in place)</li>
+</ol>
+<h2 id="28-call-sites-planned-changes">28 Call Sites — Planned Changes<a class="headerlink" href="#28-call-sites-planned-changes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>File</th>
+<th>Line</th>
+<th>Current</th>
+<th>After WS3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ptt-recorder.ts</td>
+<td>L131</td>
+<td><code>setBotMicState(id,'recording')</code> + emit</td>
+<td><code>setBotMicState(id,'recording','ptt')</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>ptt-recorder.ts</td>
+<td>L70</td>
+<td><code>setBotMicState(id,'processing')</code> + emit</td>
+<td><code>setBotMicState(id,'processing','recognizing')</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>ptt-recorder.ts</td>
+<td>L84</td>
+<td><code>setBotMicState(id,'')</code> + emit</td>
+<td><code>setBotMicState(id,'','too_short')</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>ptt-recorder.ts</td>
+<td>L92</td>
+<td><code>setBotMicState(id,'')</code> + emit</td>
+<td><code>setBotMicState(id,'','too_short')</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>ptt-recorder.ts</td>
+<td>L98</td>
+<td><code>setBotMicState(id,'processing')</code> + setBotStatus + emit</td>
+<td><code>setBotMicState(id,'processing')</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>ptt-recorder.ts</td>
+<td>L110</td>
+<td><code>setBotMicState(id,'')</code> + emit</td>
+<td><code>setBotMicState(id,'','not_heard')</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>ptt-recorder.ts</td>
+<td>L177</td>
+<td><code>setBotMicState(id,'')</code> + emit</td>
+<td><code>setBotMicState(id,'')</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>ptt-recorder.ts</td>
+<td>L196</td>
+<td><code>setBotMicState(id,'')</code> + emit</td>
+<td><code>setBotMicState(id,'','cancelled')</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>ws-dispatcher.ts</td>
+<td>L67</td>
+<td><code>setBotMicState</code> + setMicRecordingState + setStatusText</td>
+<td><code>setBotMicState(id,'processing', classifyReason)</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>ws-dispatcher.ts</td>
+<td>L80</td>
+<td><code>setBotMicState</code> + setBotStatus + setMicRecordingState + setStatusText</td>
+<td><code>setBotMicState(id,'processing','processing')</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>ws-dispatcher.ts</td>
+<td>L95</td>
+<td><code>setBotMicState</code> + setBotStatus + setMicRecordingState + setStatusText</td>
+<td><code>setBotMicState(id,'processing')</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>ws-dispatcher.ts</td>
+<td>L103</td>
+<td><code>setBotMicState</code> + setBotStatus + setMicRecordingState + setStatusText</td>
+<td><code>setBotMicState(id,'processing','generating')</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td>ws-dispatcher.ts</td>
+<td>L121</td>
+<td><code>resetBotToIdle</code> + setStatusText + setMicRecordingState</td>
+<td><code>resetBotToIdle(id)</code> (syncStatusDisplay auto)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>ws-dispatcher.ts</td>
+<td>L132</td>
+<td><code>resetBotToIdle</code> + setStatusText + setMicRecordingState</td>
+<td><code>resetBotToIdle(id)</code></td>
+</tr>
+<tr>
+<td>15</td>
+<td>ws-dispatcher.ts</td>
+<td>L146</td>
+<td><code>setBotMicState</code> + setBotStatus + setMicRecordingState + setStatusText</td>
+<td><code>setBotMicState(id,'speaking')</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td>ws-dispatcher.ts</td>
+<td>L164</td>
+<td><code>resetBotToIdle</code> + setStatusText + setMicRecordingState</td>
+<td><code>resetBotToIdle(id)</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td>ws-dispatcher.ts</td>
+<td>L189</td>
+<td><code>setBotMicState</code> + setBotStatus + setMicRecordingState + setStatusText</td>
+<td><code>setBotMicState(id,'')</code></td>
+</tr>
+<tr>
+<td>18</td>
+<td>ws-dispatcher.ts</td>
+<td>L212</td>
+<td><code>setBotMicState</code> + setBotStatus + setMicRecordingState + setStatusText</td>
+<td><code>setBotMicState(id,'')</code></td>
+</tr>
+<tr>
+<td>19</td>
+<td>event-wiring.ts</td>
+<td>L48</td>
+<td><code>resetBotToIdle</code></td>
+<td><code>resetBotToIdle(id)</code> (unchanged)</td>
+</tr>
+<tr>
+<td>20</td>
+<td>wakeword-manager.ts</td>
+<td>L850</td>
+<td><code>setBotMicState</code> + setMicRecordingState</td>
+<td><code>setBotMicState(id,'recording','wakeword')</code></td>
+</tr>
+<tr>
+<td>21</td>
+<td>wakeword-manager.ts</td>
+<td>L861</td>
+<td><code>setBotMicState</code> + setMicRecordingState</td>
+<td><code>setBotMicState(id,'')</code></td>
+</tr>
+<tr>
+<td>22</td>
+<td>wakeword-manager.ts</td>
+<td>L888</td>
+<td><code>setBotMicState</code> + setMicRecordingState</td>
+<td><code>setBotMicState(id,'')</code></td>
+</tr>
+<tr>
+<td>23</td>
+<td>wakeword-manager.ts</td>
+<td>L907</td>
+<td><code>setBotMicState</code> + setMicRecordingState</td>
+<td><code>setBotMicState(id,'processing','recognizing')</code></td>
+</tr>
+<tr>
+<td>24</td>
+<td>wakeword-manager.ts</td>
+<td>L923</td>
+<td><code>setBotMicState</code> + setMicRecordingState</td>
+<td><code>setBotMicState(id,'','not_heard')</code></td>
+</tr>
+<tr>
+<td>25</td>
+<td>wakeword-manager.ts</td>
+<td>L937</td>
+<td><code>setBotMicState</code> + setMicRecordingState</td>
+<td><code>setBotMicState(id,'')</code></td>
+</tr>
+<tr>
+<td>26</td>
+<td>wakeword-manager.ts</td>
+<td>L1051</td>
+<td><code>setBotMicState</code> + setMicRecordingState</td>
+<td><code>setBotMicState(id,'')</code></td>
+</tr>
+<tr>
+<td>27</td>
+<td>app-state.ts</td>
+<td>L46</td>
+<td><code>_botMicState[botId] = ''</code></td>
+<td>keep (timeout handler, internal)</td>
+</tr>
+<tr>
+<td>28</td>
+<td>main.ts</td>
+<td>L107</td>
+<td><code>resetBotToIdle</code></td>
+<td><code>resetBotToIdle(id)</code> (unchanged)</td>
+</tr>
+</tbody>
+</table>
+<p>After WS3, <code>setMicRecordingState</code> and <code>bus.emit('ui:status-text')</code> are no longer called from business logic — they become internal to <code>syncStatusDisplay</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,835 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Hands-free voice runtime for AI agents">
+      
+      
+      
+        <link rel="canonical" href="https://docs.tryailab.com/plans/2026-03-05-interrupt-pipeline-plan/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Unified Interrupt Pipeline Implementation Plan - TryVoice</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#unified-interrupt-pipeline-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="TryVoice" class="md-header__button md-logo" aria-label="TryVoice" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TryVoice
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Unified Interrupt Pipeline Implementation Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="TryVoice" class="md-nav__button md-logo" aria-label="TryVoice" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    TryVoice
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#task-1-add-interruptbot-function-to-app-statets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1: Add interruptBot() function to app-state.ts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-2-add-interruptstop-audio-listener-to-audioplayer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2: Add interrupt:stop-audio listener to audioPlayer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-3-add-turn-cancellation-guard-to-ws-dispatcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3: Add turn cancellation guard to ws-dispatcher
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-4-write-tests-for-interruptbot-and-turn-cancellation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 4: Write tests for interruptBot and turn cancellation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-5-migrate-maints-cancel-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5: Migrate main.ts cancel paths
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-6-migrate-ptt-recorderts-cancel-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6: Migrate ptt-recorder.ts cancel path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-7-migrate-car-mode-overlayts-and-car-modets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 7: Migrate car-mode-overlay.ts and car-mode.ts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-8-migrate-chat-rendererts-cancel-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 8: Migrate chat-renderer.ts cancel paths
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-9-migrate-wakeword-managerts-cancel-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 9: Migrate wakeword-manager.ts cancel paths
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-10-clean-up-dead-code-and-remove-unused-imports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 10: Clean up dead code and remove unused imports
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-11-manual-smoke-test-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 11: Manual smoke test checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="unified-interrupt-pipeline-implementation-plan">Unified Interrupt Pipeline Implementation Plan<a class="headerlink" href="#unified-interrupt-pipeline-implementation-plan" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>For Claude:</strong> REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.</p>
+</blockquote>
+<p><strong>Goal:</strong> Create a single <code>interruptBot()</code> entry point for all user-initiated stops, add turn cancellation guard, and migrate all scattered cancel call sites.</p>
+<p><strong>Architecture:</strong> Centralize all "user wants to stop" actions into <code>interruptBot()</code> in app-state.ts. AudioPlayer listens to <code>interrupt:stop-audio</code> event to avoid circular imports. ws-dispatcher guards against stale server messages via per-bot <code>_turnCancelled</code> flag.</p>
+<p><strong>Tech Stack:</strong> TypeScript, Vitest, vanilla DOM event bus</p>
+<hr />
+<h3 id="task-1-add-interruptbot-function-to-app-statets">Task 1: Add <code>interruptBot()</code> function to app-state.ts<a class="headerlink" href="#task-1-add-interruptbot-function-to-app-statets" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/ui/app-state.ts</code></p>
+<p><strong>Step 1: Add turn cancellation state</strong></p>
+<p>At the top of app-state.ts, after the <code>_botProcessingTimers</code> initialization:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// Per-bot turn cancellation flag</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kd">const</span><span class="w"> </span><span class="nx">_turnCancelled</span><span class="o">:</span><span class="w"> </span><span class="kt">Record</span><span class="o">&lt;</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{};</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nx">BOT_IDS</span><span class="p">.</span><span class="nx">forEach</span><span class="p">(</span><span class="nx">id</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_turnCancelled</span><span class="p">[</span><span class="nx">id</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w"> </span><span class="p">});</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">isTurnCancelled</span><span class="p">(</span><span class="nx">botId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">_turnCancelled</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">clearTurnCancelled</span><span class="p">(</span><span class="nx">botId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">_turnCancelled</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Also update <code>ensureRuntimeBotState</code> to init <code>_turnCancelled</code> for dynamic bot IDs.</p>
+<p><strong>Step 2: Update <code>resetBotToIdle</code> to accept optional reason</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">resetBotToIdle</span><span class="p">(</span><span class="nx">botId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">reason?</span><span class="o">:</span><span class="w"> </span><span class="kt">IdleReason</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nx">_botMicState</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nx">_botStatus</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">;</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nx">_botStatusReason</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">reason</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;default&#39;</span><span class="p">;</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">_botProcessingTimers</span><span class="p">[</span><span class="nx">botId</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nx">clearTimeout</span><span class="p">(</span><span class="nx">_botProcessingTimers</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="o">!</span><span class="p">);</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nx">_botProcessingTimers</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="nx">syncStatusDisplay</span><span class="p">(</span><span class="nx">botId</span><span class="p">);</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Step 3: Add <code>interruptBot</code> function</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">botId</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">reason</span><span class="o">:</span><span class="w"> </span><span class="kt">IdleReason</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;default&#39;</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nx">_turnCancelled</span><span class="p">[</span><span class="nx">botId</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nx">clearDeferredReads</span><span class="p">();</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nx">bus</span><span class="p">.</span><span class="nx">emit</span><span class="p">(</span><span class="s1">&#39;interrupt:stop-audio&#39;</span><span class="p">);</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nx">resetBotToIdle</span><span class="p">(</span><span class="nx">botId</span><span class="p">,</span><span class="w"> </span><span class="nx">reason</span><span class="p">);</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Step 4: Verify build</strong></p>
+<p>Run: <code>cd apps/client-web/frontend &amp;&amp; ./node_modules/.bin/tsc --noEmit 2&gt;&amp;1 | grep -v 'import.meta.env'</code>
+Expected: no new errors</p>
+<p><strong>Step 5: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/client-web/frontend/src/ui/app-state.ts
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;feat(frontend): add interruptBot and turn cancellation to app-state&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-2-add-interruptstop-audio-listener-to-audioplayer">Task 2: Add <code>interrupt:stop-audio</code> listener to audioPlayer<a class="headerlink" href="#task-2-add-interruptstop-audio-listener-to-audioplayer" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/audio/audio-player.ts</code></p>
+<p><strong>Step 1: Import bus</strong></p>
+<p>The file already imports <code>bus</code> from <code>../core/event-bus</code>.</p>
+<p><strong>Step 2: Add interrupt listener at the end of the audioPlayer object creation</strong></p>
+<p>After the <code>audioPlayer</code> object definition (after the closing <code>}</code>), add:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">// Listen for interrupt event from interruptBot() — stops audio without</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1">// emitting audio:state (state is managed by interruptBot itself)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nx">bus</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">&#39;interrupt:stop-audio&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">_state</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nx">_generation</span><span class="o">++</span><span class="p">;</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nx">_stopCurrentSource</span><span class="p">();</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nx">_state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="p">;</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nx">_queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nx">_currentIdx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mf">1</span><span class="p">;</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="nx">_prefetching</span><span class="p">.</span><span class="nx">clear</span><span class="p">();</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nx">_stopTtsRmsPump</span><span class="p">();</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span><span class="c1">// Intentionally NOT emitting audio:state — interruptBot handles state reset</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="p">});</span>
+</code></pre></div>
+<p>Key point: No <code>_emit('end')</code> call. This prevents the <code>audio:state</code> handler in event-wiring.ts from doing a redundant <code>resetBotToIdle</code>.</p>
+<p><strong>Step 3: Verify build</strong></p>
+<p>Run: <code>cd apps/client-web/frontend &amp;&amp; ./node_modules/.bin/tsc --noEmit 2&gt;&amp;1 | grep -v 'import.meta.env'</code></p>
+<p><strong>Step 4: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/client-web/frontend/src/audio/audio-player.ts
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;feat(frontend): add interrupt:stop-audio listener to audioPlayer&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-3-add-turn-cancellation-guard-to-ws-dispatcher">Task 3: Add turn cancellation guard to ws-dispatcher<a class="headerlink" href="#task-3-add-turn-cancellation-guard-to-ws-dispatcher" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/network/ws-dispatcher.ts</code></p>
+<p><strong>Step 1: Import <code>isTurnCancelled</code> and <code>clearTurnCancelled</code></strong></p>
+<p>Add to imports from <code>../ui/app-state</code>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...,</span><span class="w"> </span><span class="nx">isTurnCancelled</span><span class="p">,</span><span class="w"> </span><span class="nx">clearTurnCancelled</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;../ui/app-state&#39;</span><span class="p">;</span>
+</code></pre></div></p>
+<p><strong>Step 2: Add guard at the top of the switch statement</strong></p>
+<p>Inside <code>createWsDispatcher</code>, right after <code>const botId = ...</code> and before the <code>switch (type)</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">// Turn cancellation guard — ignore stale server messages after user interrupt</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">isTurnCancelled</span><span class="p">(</span><span class="nx">botId</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kr">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;response_complete&#39;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;audio_complete&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="nx">clearTurnCancelled</span><span class="p">(</span><span class="nx">botId</span><span class="p">);</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span><span class="c1">// Still run cleanup (completeStreamAudio, etc.) but skip state changes</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kr">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;audio_complete&#39;</span><span class="p">)</span><span class="w"> </span><span class="nx">completeStreamAudio</span><span class="p">(</span><span class="nx">botId</span><span class="p">);</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kr">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;response_complete&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">getBotStreamState</span><span class="p">(</span><span class="nx">botId</span><span class="p">);</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">st</span><span class="p">)</span><span class="w"> </span><span class="nx">completeStreamText</span><span class="p">(</span><span class="nx">botId</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">text</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">eventKey</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">);</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">      </span><span class="nx">setBotStreamState</span><span class="p">(</span><span class="nx">botId</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">);</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kr">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;transcript&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">    </span><span class="nx">clearTurnCancelled</span><span class="p">(</span><span class="nx">botId</span><span class="p">);</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">    </span><span class="c1">// Fall through to normal processing — new turn</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">    </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="c1">// Ignore stale status/chunk/audio messages</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Step 3: Verify build</strong></p>
+<p>Run: <code>cd apps/client-web/frontend &amp;&amp; ./node_modules/.bin/tsc --noEmit 2&gt;&amp;1 | grep -v 'import.meta.env'</code></p>
+<p><strong>Step 4: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/client-web/frontend/src/network/ws-dispatcher.ts
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;feat(frontend): add turn cancellation guard to ws-dispatcher&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-4-write-tests-for-interruptbot-and-turn-cancellation">Task 4: Write tests for interruptBot and turn cancellation<a class="headerlink" href="#task-4-write-tests-for-interruptbot-and-turn-cancellation" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/__tests__/bot-mic-state.test.ts</code></p>
+<p><strong>Step 1: Add interruptBot tests</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...,</span><span class="w"> </span><span class="nx">interruptBot</span><span class="p">,</span><span class="w"> </span><span class="nx">isTurnCancelled</span><span class="p">,</span><span class="w"> </span><span class="nx">clearTurnCancelled</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;../ui/app-state&#39;</span><span class="p">;</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nx">describe</span><span class="p">(</span><span class="s1">&#39;interruptBot&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="nx">beforeEach</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">resetBotToIdle</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">);</span><span class="w"> </span><span class="nx">clearTurnCancelled</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">);</span><span class="w"> </span><span class="p">});</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">&#39;resets any state to idle with reason&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="nx">setBotMicState</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;recording&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="nx">setBotMicState</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;processing&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="nx">interruptBot</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">getBotMicState</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">getBotStatusReason</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">  </span><span class="p">});</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">&#39;sets turn cancelled flag&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">isTurnCancelled</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="w">    </span><span class="nx">interruptBot</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">isTurnCancelled</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="w">  </span><span class="p">});</span>
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">&#39;emits interrupt:stop-audio event&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">spy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">vi</span><span class="p">.</span><span class="nx">fn</span><span class="p">();</span>
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="w">    </span><span class="nx">bus</span><span class="p">.</span><span class="nx">on</span><span class="p">(</span><span class="s1">&#39;interrupt:stop-audio&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">spy</span><span class="p">);</span>
+<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a><span class="w">    </span><span class="nx">interruptBot</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">spy</span><span class="p">).</span><span class="nx">toHaveBeenCalled</span><span class="p">();</span>
+<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="w">    </span><span class="nx">bus</span><span class="p">.</span><span class="nx">off</span><span class="p">(</span><span class="s1">&#39;interrupt:stop-audio&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">spy</span><span class="p">);</span>
+<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a><span class="w">  </span><span class="p">});</span>
+<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>
+<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a><span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">&#39;is idempotent — calling twice is safe&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a><span class="w">    </span><span class="nx">setBotMicState</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;recording&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a><span class="w">    </span><span class="nx">setBotMicState</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;processing&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a><span class="w">    </span><span class="nx">interruptBot</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;cancelled&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a><span class="w">    </span><span class="nx">interruptBot</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">getBotMicState</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">getBotStatusReason</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a><span class="w">  </span><span class="p">});</span>
+<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a><span class="p">});</span>
+<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>
+<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a><span class="nx">describe</span><span class="p">(</span><span class="s1">&#39;turn cancellation&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a><span class="w">  </span><span class="nx">beforeEach</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">clearTurnCancelled</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">);</span><span class="w"> </span><span class="p">});</span>
+<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a>
+<a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a><span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">&#39;clearTurnCancelled resets flag&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a><span class="w">    </span><span class="nx">interruptBot</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">isTurnCancelled</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a><span class="w">    </span><span class="nx">clearTurnCancelled</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">isTurnCancelled</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+<a id="__codelineno-9-46" name="__codelineno-9-46" href="#__codelineno-9-46"></a><span class="w">  </span><span class="p">});</span>
+<a id="__codelineno-9-47" name="__codelineno-9-47" href="#__codelineno-9-47"></a>
+<a id="__codelineno-9-48" name="__codelineno-9-48" href="#__codelineno-9-48"></a><span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">&#39;flag survives state changes&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-49" name="__codelineno-9-49" href="#__codelineno-9-49"></a><span class="w">    </span><span class="nx">interruptBot</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-50" name="__codelineno-9-50" href="#__codelineno-9-50"></a><span class="w">    </span><span class="c1">// State is idle, but flag is still set</span>
+<a id="__codelineno-9-51" name="__codelineno-9-51" href="#__codelineno-9-51"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">getBotMicState</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">);</span>
+<a id="__codelineno-9-52" name="__codelineno-9-52" href="#__codelineno-9-52"></a><span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">isTurnCancelled</span><span class="p">(</span><span class="s1">&#39;main&#39;</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<a id="__codelineno-9-53" name="__codelineno-9-53" href="#__codelineno-9-53"></a><span class="w">  </span><span class="p">});</span>
+<a id="__codelineno-9-54" name="__codelineno-9-54" href="#__codelineno-9-54"></a><span class="p">});</span>
+</code></pre></div>
+<p><strong>Step 2: Run tests</strong></p>
+<p>Run: <code>cd apps/client-web/frontend &amp;&amp; npx vitest run src/__tests__/bot-mic-state.test.ts</code>
+Expected: all tests pass</p>
+<p><strong>Step 3: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/client-web/frontend/src/__tests__/bot-mic-state.test.ts
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;test(frontend): add interruptBot and turn cancellation tests&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-5-migrate-maints-cancel-paths">Task 5: Migrate main.ts cancel paths<a class="headerlink" href="#task-5-migrate-maints-cancel-paths" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/main.ts</code></p>
+<p><strong>Step 1: Import <code>interruptBot</code></strong></p>
+<p>Add <code>interruptBot</code> to the import from <code>./ui/app-state</code>.</p>
+<p><strong>Step 2: Replace cancel button handler</strong></p>
+<p>Replace lines 144-148:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">cancelPlayback</span><span class="p">();</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="nx">setCancelButtonsVisible</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span><span class="nx">_setStatus</span><span class="p">(</span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;status.stopped_reading&#39;</span><span class="p">));</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">  </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="p">}</span>
+</code></pre></div></p>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1">// NEW:</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">(),</span><span class="w"> </span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span><span class="nx">setCancelButtonsVisible</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Step 3: Replace switchToBot audio stop</strong></p>
+<p>Replace the <code>audioPlayer.stop()</code> + stale speaking check in <code>switchToBot</code>:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">stop</span><span class="p">();</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1">// ... later ...</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">savedState</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;speaking&#39;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;playing&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">  </span><span class="nx">resetBotToIdle</span><span class="p">(</span><span class="nx">newBotId</span><span class="p">);</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="p">}</span>
+</code></pre></div></p>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1">// NEW:</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">());</span><span class="w"> </span><span class="c1">// stop current bot before switching</span>
+</code></pre></div></p>
+<p>Note: <code>interruptBot</code> is called on the OLD bot (current), not the new bot.</p>
+<p><strong>Step 4: Verify build</strong></p>
+<p>Run: <code>cd apps/client-web/frontend &amp;&amp; ./node_modules/.bin/tsc --noEmit 2&gt;&amp;1 | grep -v 'import.meta.env'</code></p>
+<p><strong>Step 5: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>git<span class="w"> </span>add<span class="w"> </span>apps/client-web/frontend/src/main.ts
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;refactor(frontend): migrate main.ts cancel paths to interruptBot&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-6-migrate-ptt-recorderts-cancel-path">Task 6: Migrate ptt-recorder.ts cancel path<a class="headerlink" href="#task-6-migrate-ptt-recorderts-cancel-path" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/recording/ptt-recorder.ts</code></p>
+<p><strong>Step 1: Import <code>interruptBot</code></strong></p>
+<p>Add to imports from <code>../ui/app-state</code>.</p>
+<p><strong>Step 2: Replace cancelRecording's audio cancel path</strong></p>
+<p>Replace lines 169-173:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">cancelPlayback</span><span class="p">();</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">  </span><span class="nx">bus</span><span class="p">.</span><span class="nx">emit</span><span class="p">(</span><span class="s1">&#39;ui:cancel-buttons&#39;</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">);</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">  </span><span class="nx">setBotMicState</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">(),</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">  </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="p">}</span>
+</code></pre></div></p>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1">// NEW:</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">  </span><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">(),</span><span class="w"> </span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">  </span><span class="nx">bus</span><span class="p">.</span><span class="nx">emit</span><span class="p">(</span><span class="s1">&#39;ui:cancel-buttons&#39;</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">);</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">  </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Step 3: Verify build + commit</strong></p>
+<hr />
+<h3 id="task-7-migrate-car-mode-overlayts-and-car-modets">Task 7: Migrate car-mode-overlay.ts and car-mode.ts<a class="headerlink" href="#task-7-migrate-car-mode-overlayts-and-car-modets" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/ui/car-mode-overlay.ts</code>
+- Modify: <code>apps/client-web/frontend/src/settings/car-mode.ts</code></p>
+<p><strong>Step 1: car-mode-overlay.ts — orb ring tap</strong></p>
+<p>Replace lines 104-106:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">  </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">cancelPlayback</span><span class="p">();</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">  </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="p">}</span>
+</code></pre></div></p>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1">// NEW:</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;idle&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="w">  </span><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">(),</span><span class="w"> </span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="w">  </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="p">}</span>
+</code></pre></div></p>
+<p>Import <code>interruptBot</code> and <code>getCurrentBotId</code> from <code>../ui/app-state</code>.</p>
+<p><strong>Step 2: car-mode.ts — carSwitchBot</strong></p>
+<p>Replace <code>audioPlayer.stop()</code> + stale speaking check:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">stop</span><span class="p">();</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1">// ... later ...</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">savedState</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;speaking&#39;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;playing&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="w">  </span><span class="nx">resetBotToIdle</span><span class="p">(</span><span class="nx">newBotId</span><span class="p">);</span>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="p">}</span>
+</code></pre></div></p>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1">// NEW:</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">());</span>
+</code></pre></div></p>
+<p><strong>Step 3: Verify build + commit</strong></p>
+<hr />
+<h3 id="task-8-migrate-chat-rendererts-cancel-paths">Task 8: Migrate chat-renderer.ts cancel paths<a class="headerlink" href="#task-8-migrate-chat-rendererts-cancel-paths" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/ui/chat-renderer.ts</code></p>
+<p><strong>Step 1: Play button stop</strong></p>
+<p>Replace line 325:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">cancelPlayback</span><span class="p">();</span>
+</code></pre></div></p>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">(),</span><span class="w"> </span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+</code></pre></div></p>
+<p>Import <code>interruptBot</code> and <code>getCurrentBotId</code> from <code>./app-state</code>.</p>
+<p><strong>Step 2: startChunkedReadFromMessage</strong></p>
+<p>Replace line 727:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">stop</span><span class="p">();</span>
+</code></pre></div></p>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">());</span>
+</code></pre></div></p>
+<p><strong>Step 3: autoReadUnreadN</strong></p>
+<p>Replace line 738:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">stop</span><span class="p">();</span>
+</code></pre></div></p>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">());</span>
+</code></pre></div></p>
+<p><strong>Step 4: Verify build + commit</strong></p>
+<hr />
+<h3 id="task-9-migrate-wakeword-managerts-cancel-paths">Task 9: Migrate wakeword-manager.ts cancel paths<a class="headerlink" href="#task-9-migrate-wakeword-managerts-cancel-paths" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/wakeword/wakeword-manager.ts</code></p>
+<p>This file has 4 separate <code>audioPlayer.stop()</code> calls that need migration.</p>
+<p><strong>Step 1: Import <code>interruptBot</code></strong></p>
+<p>Add to imports from <code>../ui/app-state</code>.</p>
+<p><strong>Step 2: Cancel word detection — Porcupine (line ~474)</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;playing&#39;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;paused&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="w">  </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">stop</span><span class="p">();</span>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="w">  </span><span class="nx">showToast</span><span class="p">(</span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;toast.stopped_reading&#39;</span><span class="p">));</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="p">}</span>
+</code></pre></div>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;playing&#39;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;paused&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="w">  </span><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">(),</span><span class="w"> </span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="w">  </span><span class="nx">showToast</span><span class="p">(</span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;toast.stopped_reading&#39;</span><span class="p">));</span>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="p">}</span>
+</code></pre></div></p>
+<p>Note: <code>audioPlayer.state</code> check still needed to decide whether to show toast. But after <code>interruptBot</code>, audioPlayer state will be <code>idle</code> (because <code>interrupt:stop-audio</code> resets it). So the check must come BEFORE the call.</p>
+<p><strong>Step 3: Barge-in — Porcupine (line ~482)</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">stop</span><span class="p">();</span>
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a><span class="nx">clearDeferredReads</span><span class="p">();</span>
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a><span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="nx">handleWakeWithVoiceprintGate</span><span class="p">(</span><span class="nx">role</span><span class="p">);</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="mf">80</span><span class="p">);</span>
+</code></pre></div>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">());</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="c1">// clearDeferredReads already called by interruptBot</span>
+<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="nx">handleWakeWithVoiceprintGate</span><span class="p">(</span><span class="nx">role</span><span class="p">);</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="mf">80</span><span class="p">);</span>
+</code></pre></div></p>
+<p><strong>Step 4: Barge-in — OpenWakeWord (line ~706)</strong></p>
+<p>Same pattern as Step 3.</p>
+<p><strong>Step 5: Cancel word — SpeechRecognition (line ~959)</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="c1">// OLD:</span>
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;playing&#39;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;paused&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a><span class="w">  </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">stop</span><span class="p">();</span>
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a><span class="w">  </span><span class="nx">showToast</span><span class="p">(</span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;toast.cancelled_recording_and_reading&#39;</span><span class="p">));</span>
+<a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">showToast</span><span class="p">(</span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;toast.cancelled_recording&#39;</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>With:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">wasPlaying</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;playing&#39;</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">audioPlayer</span><span class="p">.</span><span class="nx">state</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;paused&#39;</span><span class="p">;</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">wasPlaying</span><span class="p">)</span><span class="w"> </span><span class="nx">interruptBot</span><span class="p">(</span><span class="nx">getCurrentBotId</span><span class="p">(),</span><span class="w"> </span><span class="s1">&#39;stopped_reading&#39;</span><span class="p">);</span>
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="nx">showToast</span><span class="p">(</span><span class="nx">wasPlaying</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;toast.cancelled_recording_and_reading&#39;</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nx">t</span><span class="p">(</span><span class="s1">&#39;toast.cancelled_recording&#39;</span><span class="p">));</span>
+</code></pre></div></p>
+<p><strong>Step 6: Verify build + commit</strong></p>
+<hr />
+<h3 id="task-10-clean-up-dead-code-and-remove-unused-imports">Task 10: Clean up dead code and remove unused imports<a class="headerlink" href="#task-10-clean-up-dead-code-and-remove-unused-imports" title="Permanent link">&para;</a></h3>
+<p><strong>Files:</strong>
+- Modify: <code>apps/client-web/frontend/src/main.ts</code> — remove <code>_setStatus</code> if no longer used, remove unused imports
+- Modify: <code>apps/client-web/frontend/src/network/ws-dispatcher.ts</code> — remove <code>setBotStatus</code> calls that duplicate <code>setBotMicState</code> reason
+- Scan all migrated files for unused imports of <code>audioPlayer</code>, <code>setBotMicState</code>, <code>resetBotToIdle</code> etc.</p>
+<p><strong>Step 1: Audit and clean each migrated file</strong></p>
+<p><strong>Step 2: Full build check</strong></p>
+<p>Run: <code>cd apps/client-web/frontend &amp;&amp; ./node_modules/.bin/tsc --noEmit 2&gt;&amp;1 | grep -v 'import.meta.env'</code></p>
+<p><strong>Step 3: Run all tests</strong></p>
+<p>Run: <code>cd apps/client-web/frontend &amp;&amp; npx vitest run</code></p>
+<p><strong>Step 4: Commit</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;refactor(frontend): clean up dead code after interrupt pipeline migration&quot;</span>
+</code></pre></div>
+<hr />
+<h3 id="task-11-manual-smoke-test-checklist">Task 11: Manual smoke test checklist<a class="headerlink" href="#task-11-manual-smoke-test-checklist" title="Permanent link">&para;</a></h3>
+<p>After all code changes, verify these scenarios:</p>
+<ol>
+<li><strong>PTT cancel during processing</strong> — click mic, speak, click cancel → should show "已停止朗读", yellow glow gone</li>
+<li><strong>PTT cancel during speaking</strong> — wait for TTS to start, click cancel → green glow gone, shows "已停止朗读"</li>
+<li><strong>Bot switch while speaking</strong> — switch tab → audio stops, no lingering glow</li>
+<li><strong>Play button stop</strong> — click play on a message, then click play again → audio stops, no lingering glow</li>
+<li><strong>Wakeword barge-in</strong> — while TTS playing, say wake word → audio stops, recording starts</li>
+<li><strong>Car mode orb tap</strong> — while TTS playing, tap orb → audio stops</li>
+<li><strong>WebSocket disconnect during processing</strong> — disconnect network → all bots reset to idle</li>
+<li><strong>Server messages after cancel</strong> — cancel during processing, check console for blocked ws messages</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.expand", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
